@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="840" viewBox="0 0 1240 840">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <style>
+  .box   { fill:#eef4ff; stroke:#1f4e8c; stroke-width:2; }
+  .feat  { fill:#f3f0ff; stroke:#4c3d8f; stroke-width:2; }
+  .svc   { fill:#e8f5e9; stroke:#2e7d32; stroke-width:2; }
+  .sys   { fill:#fff7e6; stroke:#a15c00; stroke-width:2; }
+  .term  { fill:#e8f5e9; stroke:#2e7d32; stroke-width:2; }
+  .mem   { fill:#dbeafe; stroke:#1f4e8c; stroke-width:2; }
+  .mem2  { fill:#ede9fe; stroke:#4c3d8f; stroke-width:2; }
+  .mem3  { fill:#fef3c7; stroke:#a15c00; stroke-width:2; }
+  .t     { font-family:'Segoe UI',Arial,sans-serif; font-size:15px; fill:#0f172a; text-anchor:middle; dominant-baseline:middle; }
+  .tb    { font-weight:600; }
+  .small { font-size:12.5px; fill:#334155; }
+  .lbl   { font-family:'Segoe UI',Arial,sans-serif; font-size:12.5px; fill:#334155; }
+  .mono  { font-family:Consolas,monospace; font-size:13px; fill:#0f172a; }
+  .title { font-family:'Segoe UI',Arial,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
+  .sub   { font-family:'Segoe UI',Arial,sans-serif; font-size:13px; fill:#475569; }
+  .ln    { stroke:#334155; stroke-width:2; fill:none; marker-end:url(#arrow); }
+  .lnn   { stroke:#334155; stroke-width:2; fill:none; }
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="title" x="30" y="34" text-anchor="start">System architecture - MENU.ASM</text>
+<text class="sub" x="30" y="58" text-anchor="start">Layered view: menu, feature modules, shared services, DOS/BIOS (simulated in DOSBox)</text>
+<rect class="term" x="60" y="110" width="230" height="76" rx="8"/>
+<text class="t tb" x="175" y="139">User</text>
+<text class="t small" x="175" y="157">types one line + Enter</text>
+<rect class="term" x="950" y="110" width="230" height="76" rx="8"/>
+<text class="t tb" x="1065" y="139">Screen</text>
+<text class="t small" x="1065" y="157">80 x 25 text output</text>
+<rect class="box" x="390" y="100" width="460" height="96" rx="8"/>
+<text class="t tb" x="620" y="139">MAIN MENU  (dispatcher)</text>
+<text class="t small" x="620" y="157">validates 1-6 and calls one module</text>
+<line class="ln" x1="290" y1="148" x2="388" y2="148"/>
+<text class="lbl" x="300,138" y="undefined">choice line</text>
+<line class="ln" x1="852" y1="148" x2="948" y2="148"/>
+<text class="lbl" x="862,138" y="undefined">text / results</text>
+<line class="lnn" x1="620" y1="196" x2="620" y2="250"/>
+<line class="lnn" x1="150" y1="250" x2="1145" y2="250"/>
+<text class="lbl" x="660" y="240" text-anchor="start">CALL one module (choice 1-5)</text>
+<line class="ln" x1="150" y1="250" x2="150" y2="286"/>
+<rect class="feat" x="60" y="286" width="180" height="86" rx="8"/>
+<text class="t tb" x="150" y="320">1. Calculator</text>
+<text class="t small" x="150" y="338">+ - * /, quotient + remainder</text>
+<line class="ln" x1="350" y1="250" x2="350" y2="286"/>
+<rect class="feat" x="260" y="286" width="180" height="86" rx="8"/>
+<text class="t tb" x="350" y="320">2. Factorial</text>
+<text class="t small" x="350" y="338">N! with LOOP, N = 0..8</text>
+<line class="ln" x1="550" y1="250" x2="550" y2="286"/>
+<rect class="feat" x="460" y="286" width="180" height="86" rx="8"/>
+<text class="t tb" x="550" y="320">3. Sum 1..N</text>
+<text class="t small" x="550" y="338">LOOP, N = 1..255</text>
+<line class="ln" x1="750" y1="250" x2="750" y2="286"/>
+<rect class="feat" x="660" y="286" width="180" height="86" rx="8"/>
+<text class="t tb" x="750" y="320">4. Table</text>
+<text class="t small" x="750" y="338">nested loops, N = 1..20</text>
+<line class="ln" x1="950" y1="250" x2="950" y2="286"/>
+<rect class="feat" x="860" y="286" width="180" height="86" rx="8"/>
+<text class="t tb" x="950" y="320">5. Prime check</text>
+<text class="t small" x="950" y="338">trial division, 2..65535</text>
+<line class="ln" x1="1145" y1="250" x2="1145" y2="286"/>
+<rect class="term" x="1080" y="286" width="130" height="86" rx="8"/>
+<text class="t tb" x="1145" y="311">6. Exit</text>
+<text class="t small" x="1145" y="329">INT 21h</text>
+<text class="t small" x="1145" y="347">AH = 4Ch</text>
+<line class="lnn" x1="150" y1="372" x2="150" y2="414"/>
+<line class="lnn" x1="350" y1="372" x2="350" y2="414"/>
+<line class="lnn" x1="550" y1="372" x2="550" y2="414"/>
+<line class="lnn" x1="750" y1="372" x2="750" y2="414"/>
+<line class="lnn" x1="950" y1="372" x2="950" y2="414"/>
+<line class="lnn" x1="150" y1="414" x2="950" y2="414"/>
+<line class="lnn" x1="150" y1="414" x2="150" y2="196"/>
+<line class="ln" x1="150" y1="196" x2="388" y2="196"/>
+<text class="lbl" x="230,188" y="undefined">return (RET) to menu</text>
+<text class="lbl" x="30" y="462" text-anchor="start">All modules call the same validated service routines:</text>
+<rect class="svc" x="60" y="478" width="1120" height="82" rx="8"/>
+<text class="t tb" x="620" y="510">Shared service layer</text>
+<text class="t small" x="620" y="528">READ_LINE  |  READ_CHOICE  |  READ_NUM  |  PRINT_NUM  |  WAIT_ENTER  |  CLRSCR</text>
+<line class="ln" x1="620" y1="372" x2="620" y2="478"/>
+<rect class="sys" x="60" y="636" width="1120" height="86" rx="8"/>
+<text class="t tb" x="620" y="670">DOS and BIOS services</text>
+<text class="t small" x="620" y="688">INT 21h: 09h print string, 0Ah buffered input, 02h print char, 4Ch terminate   |   INT 10h: 06h clear screen, 02h set cursor</text>
+<line class="ln" x1="620" y1="560" x2="620" y2="634"/>
+<rect class="sys" x="60" y="760" width="1150" height="56" rx="8"/>
+<text class="t tb" x="635" y="788">Execution model: a simulated 8086 environment (DOSBox 0.74-3).  No physical 8086/8088 hardware, switches or LEDs are used.</text>
+</svg>

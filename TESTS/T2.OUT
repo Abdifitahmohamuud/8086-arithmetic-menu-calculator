@@ -1,0 +1,187 @@
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 1
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 1
+
+  Enter first number  (0-65535): 100
+
+  Enter second number (0-65535): 25
+  Result = 125
+
+
+  Press Enter to continue...
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 2
+
+  Enter first number  (0-65535): 50
+
+  Enter second number (0-65535): 80
+  Result = -30
+
+
+  Press Enter to continue...
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 3
+
+  Enter first number  (0-65535): 255
+
+  Enter second number (0-65535): 255
+  Result = 65025
+
+
+  Press Enter to continue...
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 4
+
+  Enter first number  (0-65535): 7
+
+  Enter second number (0-65535): 2
+
+  Quotient  = 3
+  Remainder = 1
+
+
+  Press Enter to continue...
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 4
+
+  Enter first number  (0-65535): 5
+
+  Enter second number (0-65535): 0
+
+  Error: division by zero is not allowed.
+
+
+  Press Enter to continue...
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 3
+
+  Enter first number  (0-65535): 65535
+
+  Enter second number (0-65535): 2
+
+  Error: the result does not fit in 16 bits.
+
+
+  Press Enter to continue...
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 9
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  Invalid option! Enter a number from 1 to 5.
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 1
+
+  Enter first number  (0-65535): 12x
+
+  Invalid number! Use digits only (0-65535).
+
+
+  Press Enter to continue...
+==============================================
+             SIMPLE CALCULATOR
+==============================================
+
+  1. Addition        (+)
+  2. Subtraction     (-)
+  3. Multiplication  (*)
+  4. Division        (/)
+  5. Back to main menu
+----------------------------------------------
+  Select operation (1-5): 5
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 6
+
+
+  Thank you for using the 8086 suite. Goodbye!

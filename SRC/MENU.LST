@@ -1,0 +1,1596 @@
+Microsoft (R) Macro Assembler Version 6.11d		    12/03/26 23:31:22
+MENU.ASM						     Page 1 - 1
+
+
+				;==============================================================================
+				;  MENU.ASM  -  Menu-Driven 8086 Assembly Application
+				;==============================================================================
+				;  Course   : Development of a Menu-Driven 8086 Assembly Application Using
+				;             Conditional Branching, Looping and Algorithmic Control
+				;  Group 5  : Salmo Mohamed Said        R/1921/17
+				;             Shadia Abdikarim Ahmed    R/1925/17
+				;             Istahil Abdirashid Sharif R/1316/17
+				;             Ahmed Dahir Hassan        R/1884/17
+				;             Abdullahi Mahamud Ahmed   R/1880/17
+				;
+				;  Assembler: Microsoft MASM 6.11 (ML.EXE + LINK.EXE) inside DOSBox 0.74-3
+				;  Build    : ML /c MENU.ASM      then   LINK MENU.OBJ;
+				;  Run      : MENU.EXE
+				;
+				;  PURPOSE
+				;  -------
+				;  This program shows the four control-flow ideas required by the project:
+				;     * decisions        -> CMP + JE / JNE / JA / JB / JAE / JBE / JC / JNC
+				;     * repetition       -> LOOP and conditional backward jumps
+				;     * a menu           -> a loop that reads, validates and dispatches a choice
+				;     * validation       -> every keyboard input is checked before it is used
+				;
+				;  MENU OPTIONS
+				;  ------------
+				;    1. Simple calculator   (+ - * /)
+				;    2. Factorial of N       (LOOP demonstration)
+				;    3. Sum of 1..N          (counter demonstration)
+				;    4. Multiplication table (nested loops)
+				;    5. Prime number checker (algorithmic control)
+				;    6. Exit
+				;
+				;  All numbers are unsigned 16-bit values (0..65535) unless a menu option
+				;  states a smaller legal range.  Every limit is checked, so the program
+				;  never divides by zero and never prints a value that overflowed 16 bits.
+				;==============================================================================
+				
+				.MODEL SMALL
+				.STACK 100h
+				
+				;------------------------------------------------------------------------------
+				; SHOW - print a '$'-terminated string.
+				; Clobbers AX and DX.  Used only for fixed text, never for numbers.
+				;------------------------------------------------------------------------------
+				SHOW MACRO text
+				    PUSH AX    PUSH DX    LEA  DX, text
+				    MOV  AH, 09h    INT  21h    POP  DX    POP  AXENDM
+				
+				.DATA
+				
+				;------------------------------ screen text -----------------------------------
+				TITLE1      DB '==============================================',13,10
+				            DB '     8086 MENU-DRIVEN APPLICATION SUITE',13,10
+				            DB '==============================================',13,10,'$'
+ 0000				
+				MENUTXT     DB 13,10
+				            DB '  1. Simple Calculator    (+ - * /)',13,10
+ 0000 3D 3D 3D 3D 3D 3D		            DB '  2. Factorial of N       (LOOP demo)',13,10
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+ 0030  20 20 20 20 20 38	            DB '  3. Sum of 1..N          (counter demo)',13,10
+       30 38 36 20 4D 45
+       4E 55 2D 44 52 49
+       56 45 4E 20 41 50
+       50 4C 49 43 41 54
+       49 4F 4E 20 53 55
+       49 54 45 0D 0A
+ 0059  3D 3D 3D 3D 3D 3D	            DB '  4. Multiplication Table (nested loops)',13,10
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+       24
+				            DB '  5. Prime Number Checker (algorithm)',13,10
+ 008A 0D 0A			            DB '  6. Exit',13,10
+ 008C  20 20 31 2E 20 53	            DB '----------------------------------------------',13,10
+       69 6D 70 6C 65 20
+       43 61 6C 63 75 6C
+       61 74 6F 72 20 20
+       20 20 28 2B 20 2D
+       20 2A 20 2F 29 0D
+       0A
+ 00B1  20 20 32 2E 20 46	            DB '  Select option (1-6): $'
+       61 63 74 6F 72 69
+       61 6C 20 6F 66 20
+       4E 20 20 20 20 20
+       20 20 28 4C 4F 4F
+       50 20 64 65 6D 6F
+       29 0D 0A
+ 00D8  20 20 33 2E 20 53	
+       75 6D 20 6F 66 20
+       31 2E 2E 4E 20 20
+       20 20 20 20 20 20
+       20 20 28 63 6F 75
+       6E 74 65 72 20 64
+       65 6D 6F 29 0D 0A
+ 0102  20 20 34 2E 20 4D	MSG_INVALID DB 13,10,'  Invalid choice! Enter a number from 1 to 6.',13,10,'$'
+       75 6C 74 69 70 6C
+       69 63 61 74 69 6F
+       6E 20 54 61 62 6C
+       65 20 28 6E 65 73
+       74 65 64 20 6C 6F
+       6F 70 73 29 0D 0A
+ 012C  20 20 35 2E 20 50	
+       72 69 6D 65 20 4E
+       75 6D 62 65 72 20
+       43 68 65 63 6B 65
+       72 20 28 61 6C 67
+       6F 72 69 74 68 6D
+       29 0D 0A
+ 0153  20 20 36 2E 20 45	CRLF        DB 13,10,'$'
+       78 69 74 0D 0A
+ 015E  2D 2D 2D 2D 2D 2D	MSG_X       DB ' x $'
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 0D 0A
+ 018E  20 20 53 65 6C 65	MSG_EQ      DB ' = $'
+       63 74 20 6F 70 74
+       69 6F 6E 20 28 31
+       2D 36 29 3A 20 24
+				MSG_RESULT  DB '  Result = $'
+ 01A6 0D 0A 20 20 49 6E		
+       76 61 6C 69 64 20
+       63 68 6F 69 63 65
+       21 20 45 6E 74 65
+       72 20 61 20 6E 75
+       6D 62 65 72 20 66
+       72 6F 6D 20 31 20
+       74 6F 20 36 2E 0D
+       0A 24
+				;------------------------------ calculator ------------------------------------
+ 01D8 0D 0A 24			CALC_TITLE  DB '==============================================',13,10
+ 01DB 20 78 20 24		            DB '             SIMPLE CALCULATOR',13,10
+ 01DF 20 3D 20 24		            DB '==============================================',13,10,'$'
+ 01E3 20 20 52 65 73 75		
+       6C 74 20 3D 20 24
+				CALC_MENUTXT DB 13,10
+				            DB '  1. Addition        (+)',13,10
+ 01EF 3D 3D 3D 3D 3D 3D		            DB '  2. Subtraction     (-)',13,10
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+ 021F  20 20 20 20 20 20	            DB '  3. Multiplication  (*)',13,10
+       20 20 20 20 20 20
+       20 53 49 4D 50 4C
+       45 20 43 41 4C 43
+       55 4C 41 54 4F 52
+       0D 0A
+ 023F  3D 3D 3D 3D 3D 3D	            DB '  4. Division        (/)',13,10
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+       24
+				            DB '  5. Back to main menu',13,10
+ 0270 0D 0A			            DB '----------------------------------------------',13,10
+ 0272  20 20 31 2E 20 41	            DB '  Select operation (1-5): $'
+       64 64 69 74 69 6F
+       6E 20 20 20 20 20
+       20 20 20 28 2B 29
+       0D 0A
+ 028C  20 20 32 2E 20 53	
+       75 62 74 72 61 63
+       74 69 6F 6E 20 20
+       20 20 20 28 2D 29
+       0D 0A
+ 02A6  20 20 33 2E 20 4D	MSG_NUM1    DB 13,10,'  Enter first number  (0-65535): $'
+       75 6C 74 69 70 6C
+       69 63 61 74 69 6F
+       6E 20 20 28 2A 29
+       0D 0A
+ 02C0  20 20 34 2E 20 44	MSG_NUM2    DB 13,10,'  Enter second number (0-65535): $'
+       69 76 69 73 69 6F
+       6E 20 20 20 20 20
+       20 20 20 28 2F 29
+       0D 0A
+ 02DA  20 20 35 2E 20 42	MSG_QUOT    DB 13,10,'  Quotient  = $'
+       61 63 6B 20 74 6F
+       20 6D 61 69 6E 20
+       6D 65 6E 75 0D 0A
+ 02F2  2D 2D 2D 2D 2D 2D	MSG_REM     DB 13,10,'  Remainder = $'
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 2D 2D
+       2D 2D 2D 2D 0D 0A
+ 0322  20 20 53 65 6C 65	MSG_BADNUM  DB 13,10,'  Invalid number! Use digits only (0-65535).',13,10,'$'
+       63 74 20 6F 70 65
+       72 61 74 69 6F 6E
+       20 28 31 2D 35 29
+       3A 20 24
+				MSG_DIVZERO DB 13,10,'  Error: division by zero is not allowed.',13,10,'$'
+ 033D 0D 0A 20 20 45 6E		MSG_OVFLOW  DB 13,10,'  Error: the result does not fit in 16 bits.',13,10,'$'
+       74 65 72 20 66 69
+       72 73 74 20 6E 75
+       6D 62 65 72 20 20
+       28 30 2D 36 35 35
+       33 35 29 3A 20 24
+ 0361 0D 0A 20 20 45 6E		MSG_NEG     DB '  Result = -$'
+       74 65 72 20 73 65
+       63 6F 6E 64 20 6E
+       75 6D 62 65 72 20
+       28 30 2D 36 35 35
+       33 35 29 3A 20 24
+ 0385 0D 0A 20 20 51 75		MSG_BADOPT  DB 13,10,'  Invalid option! Enter a number from 1 to 5.',13,10,'$'
+       6F 74 69 65 6E 74
+       20 20 3D 20 24
+ 0396 0D 0A 20 20 52 65		
+       6D 61 69 6E 64 65
+       72 20 3D 20 24
+ 03A7 0D 0A 20 20 49 6E		;------------------------------ factorial -------------------------------------
+       76 61 6C 69 64 20
+       6E 75 6D 62 65 72
+       21 20 55 73 65 20
+       64 69 67 69 74 73
+       20 6F 6E 6C 79 20
+       28 30 2D 36 35 35
+       33 35 29 2E 0D 0A
+       24
+ 03D8 0D 0A 20 20 45 72		FACT_TITLE  DB '==============================================',13,10
+       72 6F 72 3A 20 64
+       69 76 69 73 69 6F
+       6E 20 62 79 20 7A
+       65 72 6F 20 69 73
+       20 6E 6F 74 20 61
+       6C 6C 6F 77 65 64
+       2E 0D 0A 24
+ 0406 0D 0A 20 20 45 72		            DB '             FACTORIAL OF N',13,10
+       72 6F 72 3A 20 74
+       68 65 20 72 65 73
+       75 6C 74 20 64 6F
+       65 73 20 6E 6F 74
+       20 66 69 74 20 69
+       6E 20 31 36 20 62
+       69 74 73 2E 0D 0A
+       24
+ 0437 20 20 52 65 73 75		            DB '==============================================',13,10,'$'
+       6C 74 20 3D 20 2D
+       24
+ 0444 0D 0A 20 20 49 6E		FACT_PROMPT DB 13,10,'  Enter N (0-8): $'
+       76 61 6C 69 64 20
+       6F 70 74 69 6F 6E
+       21 20 45 6E 74 65
+       72 20 61 20 6E 75
+       6D 62 65 72 20 66
+       72 6F 6D 20 31 20
+       74 6F 20 35 2E 0D
+       0A 24
+				FACT_RANGE  DB 13,10,'  Out of range! N must be from 0 to 8.',13,10,'$'
+				FACT_LABEL  DB 13,10,'  N! = $'
+ 0476 3D 3D 3D 3D 3D 3D		
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+ 04A6  20 20 20 20 20 20	;------------------------------ sum 1..N --------------------------------------
+       20 20 20 20 20 20
+       20 46 41 43 54 4F
+       52 49 41 4C 20 4F
+       46 20 4E 0D 0A
+ 04C3  3D 3D 3D 3D 3D 3D	SUM_TITLE   DB '==============================================',13,10
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+       24
+ 04F4 0D 0A 20 20 45 6E		            DB '             SUM OF 1..N',13,10
+       74 65 72 20 4E 20
+       28 30 2D 38 29 3A
+       20 24
+ 0508 0D 0A 20 20 4F 75		            DB '==============================================',13,10,'$'
+       74 20 6F 66 20 72
+       61 6E 67 65 21 20
+       4E 20 6D 75 73 74
+       20 62 65 20 66 72
+       6F 6D 20 30 20 74
+       6F 20 38 2E 0D 0A
+       24
+ 0533 0D 0A 20 20 4E 21		SUM_PROMPT  DB 13,10,'  Enter N (1-255): $'
+       20 3D 20 24
+				SUM_RANGE   DB 13,10,'  Out of range! N must be from 1 to 255.',13,10,'$'
+				SUM_LABEL   DB 13,10,'  Sum = $'
+ 053D 3D 3D 3D 3D 3D 3D		
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+ 056D  20 20 20 20 20 20	;------------------------------ multiplication table ---------------------------
+       20 20 20 20 20 20
+       20 53 55 4D 20 4F
+       46 20 31 2E 2E 4E
+       0D 0A
+ 0587  3D 3D 3D 3D 3D 3D	TAB_TITLE   DB '==============================================',13,10
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+       24
+ 05B8 0D 0A 20 20 45 6E		            DB '          MULTIPLICATION TABLE',13,10
+       74 65 72 20 4E 20
+       28 31 2D 32 35 35
+       29 3A 20 24
+ 05CE 0D 0A 20 20 4F 75		            DB '==============================================',13,10,'$'
+       74 20 6F 66 20 72
+       61 6E 67 65 21 20
+       4E 20 6D 75 73 74
+       20 62 65 20 66 72
+       6F 6D 20 31 20 74
+       6F 20 32 35 35 2E
+       0D 0A 24
+ 05FB 0D 0A 20 20 53 75		TAB_PROMPT  DB 13,10,'  Enter N (1-20): $'
+       6D 20 3D 20 24
+				TAB_RANGE   DB 13,10,'  Out of range! N must be from 1 to 20.',13,10,'$'
+				TAB_HEAD1   DB 13,10,'  Table for $'
+ 0606 3D 3D 3D 3D 3D 3D		TAB_HEAD2   DB ':',13,10,13,10,'$'
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+ 0636  20 20 20 20 20 20	TAB_INDENT  DB '  $'
+       20 20 20 20 4D 55
+       4C 54 49 50 4C 49
+       43 41 54 49 4F 4E
+       20 54 41 42 4C 45
+       0D 0A
+ 0656  3D 3D 3D 3D 3D 3D	
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+       24
+ 0687 0D 0A 20 20 45 6E		;------------------------------ prime checker ---------------------------------
+       74 65 72 20 4E 20
+       28 31 2D 32 30 29
+       3A 20 24
+ 069C 0D 0A 20 20 4F 75		PRM_TITLE   DB '==============================================',13,10
+       74 20 6F 66 20 72
+       61 6E 67 65 21 20
+       4E 20 6D 75 73 74
+       20 62 65 20 66 72
+       6F 6D 20 31 20 74
+       6F 20 32 30 2E 0D
+       0A 24
+ 06C8 0D 0A 20 20 54 61		            DB '          PRIME NUMBER CHECKER',13,10
+       62 6C 65 20 66 6F
+       72 20 24
+ 06D7 3A 0D 0A 0D 0A 24		            DB '==============================================',13,10,'$'
+ 06DD 20 20 24			PRM_PROMPT  DB 13,10,'  Enter N (2-65535): $'
+				PRM_RANGE   DB 13,10,'  N must be 2 or greater.',13,10,'$'
+				PRM_YES1    DB 13,10,'  $'
+ 06E0 3D 3D 3D 3D 3D 3D		PRM_YES2    DB ' is a PRIME number.',13,10,'$'
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+ 0710  20 20 20 20 20 20	PRM_NO1     DB 13,10,'  $'
+       20 20 20 20 50 52
+       49 4D 45 20 4E 55
+       4D 42 45 52 20 43
+       48 45 43 4B 45 52
+       0D 0A
+ 0730  3D 3D 3D 3D 3D 3D	PRM_NO2     DB ' is NOT a prime number.',13,10,'$'
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 3D 3D
+       3D 3D 3D 3D 0D 0A
+       24
+ 0761 0D 0A 20 20 45 6E		PRM_FACTOR  DB 13,10,'  (divisible by $'
+       74 65 72 20 4E 20
+       28 32 2D 36 35 35
+       33 35 29 3A 20 24
+ 0779 0D 0A 20 20 4E 20		PRM_CLOSE   DB ')',13,10,'$'
+       6D 75 73 74 20 62
+       65 20 32 20 6F 72
+       20 67 72 65 61 74
+       65 72 2E 0D 0A 24
+ 0797 0D 0A 20 20 24		
+ 079C 20 69 73 20 61 20		;------------------------------ misc ------------------------------------------
+       50 52 49 4D 45 20
+       6E 75 6D 62 65 72
+       2E 0D 0A 24
+ 07B2 0D 0A 20 20 24		MSG_BYE     DB 13,10,13,10,'  Thank you for using the 8086 suite. Goodbye!',13,10,'$'
+ 07B7 20 69 73 20 4E 4F		MSG_ENTER   DB 13,10,13,10,'  Press Enter to continue...$'
+       54 20 61 20 70 72
+       69 6D 65 20 6E 75
+       6D 62 65 72 2E 0D
+       0A 24
+ 07D1 0D 0A 20 20 28 64		
+       69 76 69 73 69 62
+       6C 65 20 62 79 20
+       24
+ 07E4 29 0D 0A 24		;------------------------------ variables -------------------------------------
+				INBUF       DB 8, 0, 8 DUP(0)   ; DOS buffered-input record (max 7 chars)
+				NUM1        DW 0                ; first operand / general input
+ 07E8 0D 0A 0D 0A 20 20		NUM2        DW 0                ; second operand
+       54 68 61 6E 6B 20
+       79 6F 75 20 66 6F
+       72 20 75 73 69 6E
+       67 20 74 68 65 20
+       38 30 38 36 20 73
+       75 69 74 65 2E 20
+       47 6F 6F 64 62 79
+       65 21 0D 0A 24
+ 081D 0D 0A 0D 0A 20 20		RESULT      DW 0                ; calculated value
+       50 72 65 73 73 20
+       45 6E 74 65 72 20
+       74 6F 20 63 6F 6E
+       74 69 6E 75 65 2E
+       2E 2E 24
+				REMAIN      DW 0                ; division remainder
+				PROD        DW 0                ; table product
+ 083E 08 00			DIVISOR     DW 0                ; factor that proved a number composite
+       0008 [
+        00
+       ]
+ 0848 0000			
+ 084A 0000			.CODE
+ 084C 0000			
+ 084E 0000			;==============================================================================
+ 0850 0000			; MAIN - display the menu, validate the choice and dispatch to a feature.
+ 0852 0000			;==============================================================================
+				MAIN PROC
+ 0000				    MOV  AX, @DATA
+				    MOV  DS, AX
+				
+				MENU_LOOP:
+				    CALL CLRSCR
+ 0000				    SHOW TITLE1
+ 0000  B8 ---- R		
+ 0003  8E D8			MENU_SHOW:
+				    SHOW MENUTXT
+ 0005				    CALL READ_CHOICE            ; AL = character, CF = 1 if not one character
+ 0005  E8 05B1			    JC   MENU_BAD               ; empty line or "12" -> invalid
+				    MOV  BL, AL                 ; keep the choice: DOS 09h may overwrite AL
+ 0008  50		     1	    PUSH AX
+ 0009  52		     1	    PUSH DX
+ 000A  8D 16 0000 R	     1	    LEA  DX, TITLE1
+ 000E  B4 09		     1	    MOV  AH, 09h
+ 0010  CD 21		     1	    INT  21h
+ 0012  5A		     1	    POP  DX
+ 0013  58		     1	    POP  AX
+				
+ 0014				    CMP  BL, '1'
+				    JE   DO_CALC
+ 0014  50		     1	    PUSH AX
+ 0015  52		     1	    PUSH DX
+ 0016  8D 16 008A R	     1	    LEA  DX, MENUTXT
+ 001A  B4 09		     1	    MOV  AH, 09h
+ 001C  CD 21		     1	    INT  21h
+ 001E  5A		     1	    POP  DX
+ 001F  58		     1	    POP  AX
+ 0020  E8 04FC			    CMP  BL, '2'
+ 0023  72 20			    JE   DO_FACT
+ 0025  8A D8			    CMP  BL, '3'
+				    JE   DO_SUM
+ 0027  80 FB 31			    CMP  BL, '4'
+ 002A  74 36			    JE   DO_TABLE
+ 002C  80 FB 32			    CMP  BL, '5'
+ 002F  74 36			    JE   DO_PRIME
+ 0031  80 FB 33			    CMP  BL, '6'
+ 0034  74 36			    JE   DO_EXIT
+ 0036  80 FB 34			
+ 0039  74 36			MENU_BAD:                       ; anything else (e.g. '9', 'A', blank)
+ 003B  80 FB 35			    CALL CLRSCR
+ 003E  74 36			    SHOW TITLE1
+ 0040  80 FB 36			    SHOW MSG_INVALID
+ 0043  74 36			    JMP  MENU_SHOW
+				
+ 0045				DO_CALC:
+ 0045  E8 0571			    CALL CALCULATOR
+				    JMP  MENU_LOOP
+ 0048  50		     1	    PUSH AX
+ 0049  52		     1	    PUSH DX
+ 004A  8D 16 0000 R	     1	    LEA  DX, TITLE1
+ 004E  B4 09		     1	    MOV  AH, 09h
+ 0050  CD 21		     1	    INT  21h
+ 0052  5A		     1	    POP  DX
+ 0053  58		     1	    POP  AX
+				
+ 0054  50		     1	    PUSH AX
+ 0055  52		     1	    PUSH DX
+ 0056  8D 16 01A6 R	     1	    LEA  DX, MSG_INVALID
+ 005A  B4 09		     1	    MOV  AH, 09h
+ 005C  CD 21		     1	    INT  21h
+ 005E  5A		     1	    POP  DX
+ 005F  58		     1	    POP  AX
+ 0060  EB B2			DO_FACT:
+				    CALL FACTORIAL
+ 0062				    JMP  MENU_LOOP
+ 0062  E8 002A			
+ 0065  EB 9E			DO_SUM:
+				    CALL SUMN
+ 0067				    JMP  MENU_LOOP
+ 0067  E8 01E9			
+ 006A  EB 99			DO_TABLE:
+				    CALL TABLE
+ 006C				    JMP  MENU_LOOP
+ 006C  E8 0259			
+ 006F  EB 94			DO_PRIME:
+				    CALL PRIMECHK
+ 0071				    JMP  MENU_LOOP
+ 0071  E8 02CB			
+ 0074  EB 8F			DO_EXIT:
+				    CALL CLRSCR
+ 0076				    SHOW MSG_BYE
+ 0076  E8 0390			    MOV  AX, 4C00h              ; DOS: terminate, exit code 0
+ 0079  EB 8A			    INT  21h
+				MAIN ENDP
+ 007B				
+ 007B  E8 053B			;==============================================================================
+				; CALCULATOR - sub-menu, two validated operands, one of four operations.
+ 007E  50		     1	    PUSH AX
+ 007F  52		     1	    PUSH DX
+ 0080  8D 16 07E8 R	     1	    LEA  DX, MSG_BYE
+ 0084  B4 09		     1	    MOV  AH, 09h
+ 0086  CD 21		     1	    INT  21h
+ 0088  5A		     1	    POP  DX
+ 0089  58		     1	    POP  AX
+ 008A  B8 4C00			; Loops until the user chooses 5 (back to the main menu).
+ 008D  CD 21			;==============================================================================
+ 008F				CALCULATOR PROC
+				CALC_LOOP:
+				    CALL CLRSCR
+				    SHOW CALC_TITLE
+				
+				CALC_SHOW:
+ 008F				    SHOW CALC_MENUTXT
+ 008F				    CALL READ_CHOICE
+ 008F  E8 0527			    JC   CALC_BAD
+				    MOV  BL, AL                 ; BL = chosen operation (keep it safe)
+ 0092  50		     1	    PUSH AX
+ 0093  52		     1	    PUSH DX
+ 0094  8D 16 01EF R	     1	    LEA  DX, CALC_TITLE
+ 0098  B4 09		     1	    MOV  AH, 09h
+ 009A  CD 21		     1	    INT  21h
+ 009C  5A		     1	    POP  DX
+ 009D  58		     1	    POP  AX
+				
+ 009E				    CMP  BL, '5'
+				    JE   CALC_BACK
+ 009E  50		     1	    PUSH AX
+ 009F  52		     1	    PUSH DX
+ 00A0  8D 16 0270 R	     1	    LEA  DX, CALC_MENUTXT
+ 00A4  B4 09		     1	    MOV  AH, 09h
+ 00A6  CD 21		     1	    INT  21h
+ 00A8  5A		     1	    POP  DX
+ 00A9  58		     1	    POP  AX
+ 00AA  E8 0472			    CMP  BL, '1'
+ 00AD  73 03 E9 017C		    JB   CALC_BAD
+ 00B2  8A D8			    CMP  BL, '4'
+				    JA   CALC_BAD
+ 00B4  80 FB 35			
+ 00B7  75 03 E9 0196		    SHOW MSG_NUM1
+ 00BC  80 FB 31			    CALL READ_NUM               ; AX = value, CF = 1 if invalid
+ 00BF  73 03 E9 016A		    JC   CALC_BADNUM
+ 00C4  80 FB 34			    MOV  NUM1, AX
+ 00C7  76 03 E9 0162		
+				    SHOW MSG_NUM2
+				    CALL READ_NUM
+ 00CC  50		     1	    PUSH AX
+ 00CD  52		     1	    PUSH DX
+ 00CE  8D 16 033D R	     1	    LEA  DX, MSG_NUM1
+ 00D2  B4 09		     1	    MOV  AH, 09h
+ 00D4  CD 21		     1	    INT  21h
+ 00D6  5A		     1	    POP  DX
+ 00D7  58		     1	    POP  AX
+ 00D8  E8 0455			    JC   CALC_BADNUM
+ 00DB  73 03 E9 0140		    MOV  NUM2, AX
+ 00E0  A3 0848 R		
+				    CMP  BL, '1'
+				    JE   CALC_ADD
+ 00E3  50		     1	    PUSH AX
+ 00E4  52		     1	    PUSH DX
+ 00E5  8D 16 0361 R	     1	    LEA  DX, MSG_NUM2
+ 00E9  B4 09		     1	    MOV  AH, 09h
+ 00EB  CD 21		     1	    INT  21h
+ 00ED  5A		     1	    POP  DX
+ 00EE  58		     1	    POP  AX
+ 00EF  E8 043E			    CMP  BL, '2'
+ 00F2  73 03 E9 0129		    JE   CALC_SUB
+ 00F7  A3 084A R		    CMP  BL, '3'
+				    JE   CALC_MUL
+ 00FA  80 FB 31			    JMP  CALC_DIV
+ 00FD  74 10			
+ 00FF  80 FB 32			;------------------------------ addition --------------------------------------
+ 0102  74 35			CALC_ADD:
+ 0104  80 FB 33			    MOV  AX, NUM1
+ 0107  75 03 E9 0086		    ADD  AX, NUM2
+ 010C  E9 00AC			    JC   CALC_OVERFLOW          ; carry out of bit 15 -> > 65535
+				    SHOW MSG_RESULT
+				    CALL PRINT_NUM
+ 010F				    SHOW CRLF
+ 010F  A1 0848 R		    JMP  CALC_PAUSE
+ 0112  03 06 084A R		
+ 0116  73 03 E9 00E9		;------------------------------ subtraction -----------------------------------
+				; CF after SUB tells us whether the true result is negative.  This is an
+ 011B  50		     1	    PUSH AX
+ 011C  52		     1	    PUSH DX
+ 011D  8D 16 01E3 R	     1	    LEA  DX, MSG_RESULT
+ 0121  B4 09		     1	    MOV  AH, 09h
+ 0123  CD 21		     1	    INT  21h
+ 0125  5A		     1	    POP  DX
+ 0126  58		     1	    POP  AX
+ 0127  E8 044F			; unsigned (borrow) test, which is exactly what we want for magnitudes.
+				CALC_SUB:
+ 012A  50		     1	    PUSH AX
+ 012B  52		     1	    PUSH DX
+ 012C  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 0130  B4 09		     1	    MOV  AH, 09h
+ 0132  CD 21		     1	    INT  21h
+ 0134  5A		     1	    POP  DX
+ 0135  58		     1	    POP  AX
+ 0136  E9 0113			    MOV  AX, NUM1
+				    SUB  AX, NUM2
+				    JNC  CALC_SUB_POS           ; no borrow -> num1 >= num2
+				    MOV  AX, NUM2               ; negative: print '-' then |num1-num2|
+				    SUB  AX, NUM1
+ 0139				    MOV  RESULT, AX
+ 0139  A1 0848 R		    SHOW MSG_NEG
+ 013C  2B 06 084A R		    MOV  AX, RESULT
+ 0140  73 2B			    CALL PRINT_NUM
+ 0142  A1 084A R		    SHOW CRLF
+ 0145  2B 06 0848 R		    JMP  CALC_PAUSE
+ 0149  A3 084C R		CALC_SUB_POS:
+				    SHOW MSG_RESULT
+ 014C  50		     1	    PUSH AX
+ 014D  52		     1	    PUSH DX
+ 014E  8D 16 0437 R	     1	    LEA  DX, MSG_NEG
+ 0152  B4 09		     1	    MOV  AH, 09h
+ 0154  CD 21		     1	    INT  21h
+ 0156  5A		     1	    POP  DX
+ 0157  58		     1	    POP  AX
+ 0158  A1 084C R		    MOV  AX, NUM1
+ 015B  E8 041B			    SUB  AX, NUM2
+				    CALL PRINT_NUM
+ 015E  50		     1	    PUSH AX
+ 015F  52		     1	    PUSH DX
+ 0160  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 0164  B4 09		     1	    MOV  AH, 09h
+ 0166  CD 21		     1	    INT  21h
+ 0168  5A		     1	    POP  DX
+ 0169  58		     1	    POP  AX
+ 016A  E9 00DF			    SHOW CRLF
+ 016D				    JMP  CALC_PAUSE
+				
+ 016D  50		     1	    PUSH AX
+ 016E  52		     1	    PUSH DX
+ 016F  8D 16 01E3 R	     1	    LEA  DX, MSG_RESULT
+ 0173  B4 09		     1	    MOV  AH, 09h
+ 0175  CD 21		     1	    INT  21h
+ 0177  5A		     1	    POP  DX
+ 0178  58		     1	    POP  AX
+ 0179  A1 0848 R		;------------------------------ multiplication --------------------------------
+ 017C  2B 06 084A R		CALC_MUL:
+ 0180  E8 03F6			    MOV  AX, NUM1
+				    MUL  NUM2                   ; DX:AX = NUM1 * NUM2
+ 0183  50		     1	    PUSH AX
+ 0184  52		     1	    PUSH DX
+ 0185  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 0189  B4 09		     1	    MOV  AH, 09h
+ 018B  CD 21		     1	    INT  21h
+ 018D  5A		     1	    POP  DX
+ 018E  58		     1	    POP  AX
+ 018F  E9 00BA			    OR   DX, DX                 ; high word must be zero
+				    JNZ  CALC_OVERFLOW
+				    SHOW MSG_RESULT
+ 0192				    CALL PRINT_NUM              ; AX already holds the product
+ 0192  A1 0848 R		    SHOW CRLF
+ 0195  F7 26 084A R		    JMP  CALC_PAUSE
+ 0199  0B D2			
+ 019B  75 67			;------------------------------ division --------------------------------------
+				CALC_DIV:
+ 019D  50		     1	    PUSH AX
+ 019E  52		     1	    PUSH DX
+ 019F  8D 16 01E3 R	     1	    LEA  DX, MSG_RESULT
+ 01A3  B4 09		     1	    MOV  AH, 09h
+ 01A5  CD 21		     1	    INT  21h
+ 01A7  5A		     1	    POP  DX
+ 01A8  58		     1	    POP  AX
+ 01A9  E8 03CD			    CMP  NUM2, 0
+				    JE   CALC_DIVZERO
+ 01AC  50		     1	    PUSH AX
+ 01AD  52		     1	    PUSH DX
+ 01AE  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 01B2  B4 09		     1	    MOV  AH, 09h
+ 01B4  CD 21		     1	    INT  21h
+ 01B6  5A		     1	    POP  DX
+ 01B7  58		     1	    POP  AX
+ 01B8  E9 0091			    MOV  AX, NUM1
+				    XOR  DX, DX                 ; clear high word before DIV
+				    DIV  NUM2                   ; AX = quotient, DX = remainder
+ 01BB				    MOV  RESULT, AX
+ 01BB  83 3E 084A R 00		    MOV  REMAIN, DX
+ 01C0  74 50			    SHOW MSG_QUOT
+ 01C2  A1 0848 R		    MOV  AX, RESULT
+ 01C5  33 D2			    CALL PRINT_NUM
+ 01C7  F7 36 084A R		    SHOW MSG_REM
+ 01CB  A3 084C R		    MOV  AX, REMAIN
+ 01CE  89 16 084E R		    CALL PRINT_NUM
+				    SHOW CRLF
+ 01D2  50		     1	    PUSH AX
+ 01D3  52		     1	    PUSH DX
+ 01D4  8D 16 0385 R	     1	    LEA  DX, MSG_QUOT
+ 01D8  B4 09		     1	    MOV  AH, 09h
+ 01DA  CD 21		     1	    INT  21h
+ 01DC  5A		     1	    POP  DX
+ 01DD  58		     1	    POP  AX
+ 01DE  A1 084C R		    JMP  CALC_PAUSE
+ 01E1  E8 0395			
+				;------------------------------ error / exit paths ----------------------------
+ 01E4  50		     1	    PUSH AX
+ 01E5  52		     1	    PUSH DX
+ 01E6  8D 16 0396 R	     1	    LEA  DX, MSG_REM
+ 01EA  B4 09		     1	    MOV  AH, 09h
+ 01EC  CD 21		     1	    INT  21h
+ 01EE  5A		     1	    POP  DX
+ 01EF  58		     1	    POP  AX
+ 01F0  A1 084E R		CALC_OVERFLOW:
+ 01F3  E8 0383			    SHOW MSG_OVFLOW
+				    JMP  CALC_PAUSE
+ 01F6  50		     1	    PUSH AX
+ 01F7  52		     1	    PUSH DX
+ 01F8  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 01FC  B4 09		     1	    MOV  AH, 09h
+ 01FE  CD 21		     1	    INT  21h
+ 0200  5A		     1	    POP  DX
+ 0201  58		     1	    POP  AX
+ 0202  EB 48			
+				CALC_DIVZERO:
+				    SHOW MSG_DIVZERO
+ 0204				    JMP  CALC_PAUSE
+				
+ 0204  50		     1	    PUSH AX
+ 0205  52		     1	    PUSH DX
+ 0206  8D 16 0406 R	     1	    LEA  DX, MSG_OVFLOW
+ 020A  B4 09		     1	    MOV  AH, 09h
+ 020C  CD 21		     1	    INT  21h
+ 020E  5A		     1	    POP  DX
+ 020F  58		     1	    POP  AX
+ 0210  EB 3A			CALC_BADNUM:
+				    SHOW MSG_BADNUM
+ 0212				    JMP  CALC_PAUSE
+				
+ 0212  50		     1	    PUSH AX
+ 0213  52		     1	    PUSH DX
+ 0214  8D 16 03D8 R	     1	    LEA  DX, MSG_DIVZERO
+ 0218  B4 09		     1	    MOV  AH, 09h
+ 021A  CD 21		     1	    INT  21h
+ 021C  5A		     1	    POP  DX
+ 021D  58		     1	    POP  AX
+ 021E  EB 2C			CALC_BAD:
+				    CALL CLRSCR
+ 0220				    SHOW CALC_TITLE
+				    SHOW MSG_BADOPT
+ 0220  50		     1	    PUSH AX
+ 0221  52		     1	    PUSH DX
+ 0222  8D 16 03A7 R	     1	    LEA  DX, MSG_BADNUM
+ 0226  B4 09		     1	    MOV  AH, 09h
+ 0228  CD 21		     1	    INT  21h
+ 022A  5A		     1	    POP  DX
+ 022B  58		     1	    POP  AX
+ 022C  EB 1E			    JMP  CALC_SHOW              ; show the operation menu again
+				
+ 022E				CALC_PAUSE:
+ 022E  E8 0388			    CALL WAIT_ENTER
+				    JMP  CALC_LOOP
+ 0231  50		     1	    PUSH AX
+ 0232  52		     1	    PUSH DX
+ 0233  8D 16 01EF R	     1	    LEA  DX, CALC_TITLE
+ 0237  B4 09		     1	    MOV  AH, 09h
+ 0239  CD 21		     1	    INT  21h
+ 023B  5A		     1	    POP  DX
+ 023C  58		     1	    POP  AX
+				
+ 023D  50		     1	    PUSH AX
+ 023E  52		     1	    PUSH DX
+ 023F  8D 16 0444 R	     1	    LEA  DX, MSG_BADOPT
+ 0243  B4 09		     1	    MOV  AH, 09h
+ 0245  CD 21		     1	    INT  21h
+ 0247  5A		     1	    POP  DX
+ 0248  58		     1	    POP  AX
+ 0249  E9 FE52			CALC_BACK:
+				    RET
+ 024C				CALCULATOR ENDP
+ 024C  E8 035A			
+ 024F  E9 FE3D			;==============================================================================
+				; FACTORIAL - N! for 0..8 using LOOP.  (8! = 40320, the largest that fits.)
+ 0252				;==============================================================================
+ 0252  C3			FACTORIAL PROC
+ 0253				    CALL CLRSCR
+				    SHOW FACT_TITLE
+				    SHOW FACT_PROMPT
+				    CALL READ_NUM
+				    JC   FACT_BADNUM
+ 0253				    CMP  AX, 8
+ 0253  E8 0363			    JA   FACT_BADRANGE          ; unsigned compare: > 8
+				    MOV  CX, AX                 ; CX = N (loop counter)
+ 0256  50		     1	    PUSH AX
+ 0257  52		     1	    PUSH DX
+ 0258  8D 16 0476 R	     1	    LEA  DX, FACT_TITLE
+ 025C  B4 09		     1	    MOV  AH, 09h
+ 025E  CD 21		     1	    INT  21h
+ 0260  5A		     1	    POP  DX
+ 0261  58		     1	    POP  AX
+				    MOV  AX, 1                  ; accumulator
+ 0262  50		     1	    PUSH AX
+ 0263  52		     1	    PUSH DX
+ 0264  8D 16 04F4 R	     1	    LEA  DX, FACT_PROMPT
+ 0268  B4 09		     1	    MOV  AH, 09h
+ 026A  CD 21		     1	    INT  21h
+ 026C  5A		     1	    POP  DX
+ 026D  58		     1	    POP  AX
+ 026E  E8 02BF			    JCXZ FACT_DONE              ; 0! = 1, skip the loop
+ 0271  72 35			FACT_LOOP:
+ 0273  83 F8 08			    MUL  CX                     ; AX = AX * CX
+ 0276  77 40			    LOOP FACT_LOOP              ; CX = CX - 1, repeat while CX <> 0
+ 0278  8B C8			FACT_DONE:
+ 027A  B8 0001			    MOV  NUM1, AX               ; PRINT_NUM preserves AX, but keep a copy
+ 027D  E3 04			    SHOW FACT_LABEL
+ 027F				    MOV  AX, NUM1
+ 027F  F7 E1			    CALL PRINT_NUM
+ 0281  E2 FC			    SHOW CRLF
+ 0283				    CALL WAIT_ENTER
+ 0283  A3 0848 R		    RET
+				
+ 0286  50		     1	    PUSH AX
+ 0287  52		     1	    PUSH DX
+ 0288  8D 16 0533 R	     1	    LEA  DX, FACT_LABEL
+ 028C  B4 09		     1	    MOV  AH, 09h
+ 028E  CD 21		     1	    INT  21h
+ 0290  5A		     1	    POP  DX
+ 0291  58		     1	    POP  AX
+ 0292  A1 0848 R		FACT_BADNUM:
+ 0295  E8 02E1			    SHOW MSG_BADNUM
+				    CALL WAIT_ENTER
+ 0298  50		     1	    PUSH AX
+ 0299  52		     1	    PUSH DX
+ 029A  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 029E  B4 09		     1	    MOV  AH, 09h
+ 02A0  CD 21		     1	    INT  21h
+ 02A2  5A		     1	    POP  DX
+ 02A3  58		     1	    POP  AX
+ 02A4  E8 0302			    RET
+ 02A7  C3			FACT_BADRANGE:
+				    SHOW FACT_RANGE
+ 02A8				    CALL WAIT_ENTER
+				    RET
+ 02A8  50		     1	    PUSH AX
+ 02A9  52		     1	    PUSH DX
+ 02AA  8D 16 03A7 R	     1	    LEA  DX, MSG_BADNUM
+ 02AE  B4 09		     1	    MOV  AH, 09h
+ 02B0  CD 21		     1	    INT  21h
+ 02B2  5A		     1	    POP  DX
+ 02B3  58		     1	    POP  AX
+ 02B4  E8 02F2			FACTORIAL ENDP
+ 02B7  C3			
+ 02B8				;==============================================================================
+				; SUMN - sum 1+2+...+N with LOOP.  N is limited to 255 so the sum (32640)
+ 02B8  50		     1	    PUSH AX
+ 02B9  52		     1	    PUSH DX
+ 02BA  8D 16 0508 R	     1	    LEA  DX, FACT_RANGE
+ 02BE  B4 09		     1	    MOV  AH, 09h
+ 02C0  CD 21		     1	    INT  21h
+ 02C2  5A		     1	    POP  DX
+ 02C3  58		     1	    POP  AX
+ 02C4  E8 02E2			; still fits in 16 bits.
+ 02C7  C3			;==============================================================================
+ 02C8				SUMN PROC
+				    CALL CLRSCR
+				    SHOW SUM_TITLE
+				    SHOW SUM_PROMPT
+				    CALL READ_NUM
+				    JC   SUM_BADNUM
+ 02C8				    CMP  AX, 1
+ 02C8  E8 02EE			    JB   SUM_BADRANGE           ; 0 is not allowed
+				    CMP  AX, 255
+ 02CB  50		     1	    PUSH AX
+ 02CC  52		     1	    PUSH DX
+ 02CD  8D 16 053D R	     1	    LEA  DX, SUM_TITLE
+ 02D1  B4 09		     1	    MOV  AH, 09h
+ 02D3  CD 21		     1	    INT  21h
+ 02D5  5A		     1	    POP  DX
+ 02D6  58		     1	    POP  AX
+				    JA   SUM_BADRANGE
+ 02D7  50		     1	    PUSH AX
+ 02D8  52		     1	    PUSH DX
+ 02D9  8D 16 05B8 R	     1	    LEA  DX, SUM_PROMPT
+ 02DD  B4 09		     1	    MOV  AH, 09h
+ 02DF  CD 21		     1	    INT  21h
+ 02E1  5A		     1	    POP  DX
+ 02E2  58		     1	    POP  AX
+ 02E3  E8 024A			    MOV  CX, AX                 ; counter = N
+ 02E6  72 37			    XOR  AX, AX                 ; running total
+ 02E8  83 F8 01			SUM_LOOP:
+ 02EB  72 42			    ADD  AX, CX                 ; total = total + counter
+ 02ED  3D 00FF			    LOOP SUM_LOOP               ; repeat for N, N-1, ..., 1
+ 02F0  77 3D			    MOV  NUM1, AX
+ 02F2  8B C8			    SHOW SUM_LABEL
+ 02F4  33 C0			    MOV  AX, NUM1
+ 02F6				    CALL PRINT_NUM
+ 02F6  03 C1			    SHOW CRLF
+ 02F8  E2 FC			    CALL WAIT_ENTER
+ 02FA  A3 0848 R		    RET
+				
+ 02FD  50		     1	    PUSH AX
+ 02FE  52		     1	    PUSH DX
+ 02FF  8D 16 05FB R	     1	    LEA  DX, SUM_LABEL
+ 0303  B4 09		     1	    MOV  AH, 09h
+ 0305  CD 21		     1	    INT  21h
+ 0307  5A		     1	    POP  DX
+ 0308  58		     1	    POP  AX
+ 0309  A1 0848 R		SUM_BADNUM:
+ 030C  E8 026A			    SHOW MSG_BADNUM
+				    CALL WAIT_ENTER
+ 030F  50		     1	    PUSH AX
+ 0310  52		     1	    PUSH DX
+ 0311  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 0315  B4 09		     1	    MOV  AH, 09h
+ 0317  CD 21		     1	    INT  21h
+ 0319  5A		     1	    POP  DX
+ 031A  58		     1	    POP  AX
+ 031B  E8 028B			    RET
+ 031E  C3			SUM_BADRANGE:
+				    SHOW SUM_RANGE
+ 031F				    CALL WAIT_ENTER
+				    RET
+ 031F  50		     1	    PUSH AX
+ 0320  52		     1	    PUSH DX
+ 0321  8D 16 03A7 R	     1	    LEA  DX, MSG_BADNUM
+ 0325  B4 09		     1	    MOV  AH, 09h
+ 0327  CD 21		     1	    INT  21h
+ 0329  5A		     1	    POP  DX
+ 032A  58		     1	    POP  AX
+ 032B  E8 027B			SUMN ENDP
+ 032E  C3			
+ 032F				;==============================================================================
+				; TABLE - N x 1 ... N x 10 using two counters (nested repetition).
+ 032F  50		     1	    PUSH AX
+ 0330  52		     1	    PUSH DX
+ 0331  8D 16 05CE R	     1	    LEA  DX, SUM_RANGE
+ 0335  B4 09		     1	    MOV  AH, 09h
+ 0337  CD 21		     1	    INT  21h
+ 0339  5A		     1	    POP  DX
+ 033A  58		     1	    POP  AX
+ 033B  E8 026B			; CX is the LOOP counter and BX is the row number.
+ 033E  C3			;==============================================================================
+ 033F				TABLE PROC
+				    CALL CLRSCR
+				    SHOW TAB_TITLE
+				    SHOW TAB_PROMPT
+				    CALL READ_NUM
+				    JC   TAB_BADNUM
+ 033F				    CMP  AX, 1
+ 033F  E8 0277			    JB   TAB_BADRANGE
+				    CMP  AX, 20
+ 0342  50		     1	    PUSH AX
+ 0343  52		     1	    PUSH DX
+ 0344  8D 16 0606 R	     1	    LEA  DX, TAB_TITLE
+ 0348  B4 09		     1	    MOV  AH, 09h
+ 034A  CD 21		     1	    INT  21h
+ 034C  5A		     1	    POP  DX
+ 034D  58		     1	    POP  AX
+				    JA   TAB_BADRANGE
+ 034E  50		     1	    PUSH AX
+ 034F  52		     1	    PUSH DX
+ 0350  8D 16 0687 R	     1	    LEA  DX, TAB_PROMPT
+ 0354  B4 09		     1	    MOV  AH, 09h
+ 0356  CD 21		     1	    INT  21h
+ 0358  5A		     1	    POP  DX
+ 0359  58		     1	    POP  AX
+ 035A  E8 01D3			    MOV  NUM1, AX
+ 035D  73 03 E9 0087		
+ 0362  83 F8 01			    SHOW TAB_HEAD1
+ 0365  73 03 E9 008F		    MOV  AX, NUM1
+ 036A  83 F8 14			    CALL PRINT_NUM              ; prints N
+ 036D  76 03 E9 0087		    SHOW TAB_HEAD2
+ 0372  A3 0848 R		
+				    MOV  CX, 10                 ; ten rows
+				    MOV  BX, 1                  ; row number i
+ 0375  50		     1	    PUSH AX
+ 0376  52		     1	    PUSH DX
+ 0377  8D 16 06C8 R	     1	    LEA  DX, TAB_HEAD1
+ 037B  B4 09		     1	    MOV  AH, 09h
+ 037D  CD 21		     1	    INT  21h
+ 037F  5A		     1	    POP  DX
+ 0380  58		     1	    POP  AX
+ 0381  A1 0848 R		TAB_LOOP:
+ 0384  E8 01F2			    SHOW TAB_INDENT
+				    MOV  AX, NUM1
+ 0387  50		     1	    PUSH AX
+ 0388  52		     1	    PUSH DX
+ 0389  8D 16 06D7 R	     1	    LEA  DX, TAB_HEAD2
+ 038D  B4 09		     1	    MOV  AH, 09h
+ 038F  CD 21		     1	    INT  21h
+ 0391  5A		     1	    POP  DX
+ 0392  58		     1	    POP  AX
+				    MUL  BX                     ; AX = N * i   (DX is always 0 here)
+ 0393  B9 000A			    MOV  PROD, AX
+ 0396  BB 0001			
+ 0399				    MOV  AX, NUM1
+				    CALL PRINT_NUM
+ 0399  50		     1	    PUSH AX
+ 039A  52		     1	    PUSH DX
+ 039B  8D 16 06DD R	     1	    LEA  DX, TAB_INDENT
+ 039F  B4 09		     1	    MOV  AH, 09h
+ 03A1  CD 21		     1	    INT  21h
+ 03A3  5A		     1	    POP  DX
+ 03A4  58		     1	    POP  AX
+ 03A5  A1 0848 R		    SHOW MSG_X
+ 03A8  F7 E3			    MOV  AX, BX
+ 03AA  A3 0850 R		    CALL PRINT_NUM
+				    SHOW MSG_EQ
+ 03AD  A1 0848 R		    MOV  AX, PROD
+ 03B0  E8 01C6			    CALL PRINT_NUM
+				    SHOW CRLF
+ 03B3  50		     1	    PUSH AX
+ 03B4  52		     1	    PUSH DX
+ 03B5  8D 16 01DB R	     1	    LEA  DX, MSG_X
+ 03B9  B4 09		     1	    MOV  AH, 09h
+ 03BB  CD 21		     1	    INT  21h
+ 03BD  5A		     1	    POP  DX
+ 03BE  58		     1	    POP  AX
+ 03BF  8B C3			
+ 03C1  E8 01B5			    INC  BX
+				    LOOP TAB_LOOP               ; CX = CX - 1 until ten rows are printed
+ 03C4  50		     1	    PUSH AX
+ 03C5  52		     1	    PUSH DX
+ 03C6  8D 16 01DF R	     1	    LEA  DX, MSG_EQ
+ 03CA  B4 09		     1	    MOV  AH, 09h
+ 03CC  CD 21		     1	    INT  21h
+ 03CE  5A		     1	    POP  DX
+ 03CF  58		     1	    POP  AX
+ 03D0  A1 0850 R		    CALL WAIT_ENTER
+ 03D3  E8 01A3			    RET
+				
+ 03D6  50		     1	    PUSH AX
+ 03D7  52		     1	    PUSH DX
+ 03D8  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 03DC  B4 09		     1	    MOV  AH, 09h
+ 03DE  CD 21		     1	    INT  21h
+ 03E0  5A		     1	    POP  DX
+ 03E1  58		     1	    POP  AX
+				TAB_BADNUM:
+ 03E2  43			    SHOW MSG_BADNUM
+ 03E3  E2 B4			    CALL WAIT_ENTER
+ 03E5  E8 01C1			    RET
+ 03E8  C3			TAB_BADRANGE:
+				    SHOW TAB_RANGE
+ 03E9				    CALL WAIT_ENTER
+				    RET
+ 03E9  50		     1	    PUSH AX
+ 03EA  52		     1	    PUSH DX
+ 03EB  8D 16 03A7 R	     1	    LEA  DX, MSG_BADNUM
+ 03EF  B4 09		     1	    MOV  AH, 09h
+ 03F1  CD 21		     1	    INT  21h
+ 03F3  5A		     1	    POP  DX
+ 03F4  58		     1	    POP  AX
+ 03F5  E8 01B1			TABLE ENDP
+ 03F8  C3			
+ 03F9				;==============================================================================
+				; PRIMECHK - trial division.  Even numbers are rejected at once; then only
+ 03F9  50		     1	    PUSH AX
+ 03FA  52		     1	    PUSH DX
+ 03FB  8D 16 069C R	     1	    LEA  DX, TAB_RANGE
+ 03FF  B4 09		     1	    MOV  AH, 09h
+ 0401  CD 21		     1	    INT  21h
+ 0403  5A		     1	    POP  DX
+ 0404  58		     1	    POP  AX
+ 0405  E8 01A1			; odd divisors 3,5,7,... are tried while divisor*divisor <= N.
+ 0408  C3			;==============================================================================
+ 0409				PRIMECHK PROC
+				    CALL CLRSCR
+				    SHOW PRM_TITLE
+				    SHOW PRM_PROMPT
+				    CALL READ_NUM
+				    JC   PRM_BADNUM
+ 0409				    CMP  AX, 2
+ 0409  E8 01AD			    JB   PRM_BADRANGE
+				    MOV  NUM1, AX
+ 040C  50		     1	    PUSH AX
+ 040D  52		     1	    PUSH DX
+ 040E  8D 16 06E0 R	     1	    LEA  DX, PRM_TITLE
+ 0412  B4 09		     1	    MOV  AH, 09h
+ 0414  CD 21		     1	    INT  21h
+ 0416  5A		     1	    POP  DX
+ 0417  58		     1	    POP  AX
+				
+ 0418  50		     1	    PUSH AX
+ 0419  52		     1	    PUSH DX
+ 041A  8D 16 0761 R	     1	    LEA  DX, PRM_PROMPT
+ 041E  B4 09		     1	    MOV  AH, 09h
+ 0420  CD 21		     1	    INT  21h
+ 0422  5A		     1	    POP  DX
+ 0423  58		     1	    POP  AX
+ 0424  E8 0109			    CMP  AX, 2
+ 0427  73 03 E9 00BE		    JE   PRM_YES                ; 2 is prime
+ 042C  83 F8 02			    TEST AX, 1
+ 042F  73 03 E9 00C6		    JZ   PRM_NO                 ; any other even number is composite
+ 0434  A3 0848 R		
+				    MOV  BX, 3                  ; first odd divisor to test
+ 0437  83 F8 02			PRM_CHECK:
+ 043A  74 26			    MOV  AX, BX
+ 043C  A9 0001			    MUL  BX                     ; DX:AX = divisor * divisor
+ 043F  74 43			    OR   DX, DX
+				    JNZ  PRM_YES                ; square > 65535 > N, so N is prime
+ 0441  BB 0003			    CMP  AX, NUM1
+ 0444				    JA   PRM_YES                ; divisor*divisor > N -> no factor found
+ 0444  8B C3			    MOV  AX, NUM1
+ 0446  F7 E3			    XOR  DX, DX
+ 0448  0B D2			    DIV  BX                     ; AX = N / divisor, DX = remainder
+ 044A  75 16			    OR   DX, DX
+ 044C  3B 06 0848 R		    JZ   PRM_FOUND              ; exact division -> composite
+ 0450  77 10			    ADD  BX, 2                  ; next odd divisor
+ 0452  A1 0848 R		    JMP  PRM_CHECK
+ 0455  33 D2			
+ 0457  F7 F3			PRM_YES:
+ 0459  0B D2			    SHOW PRM_YES1
+ 045B  74 49			    MOV  AX, NUM1
+ 045D  83 C3 02			    CALL PRINT_NUM
+ 0460  EB E2			    SHOW PRM_YES2
+				    CALL WAIT_ENTER
+ 0462				    RET
+				
+ 0462  50		     1	    PUSH AX
+ 0463  52		     1	    PUSH DX
+ 0464  8D 16 0797 R	     1	    LEA  DX, PRM_YES1
+ 0468  B4 09		     1	    MOV  AH, 09h
+ 046A  CD 21		     1	    INT  21h
+ 046C  5A		     1	    POP  DX
+ 046D  58		     1	    POP  AX
+ 046E  A1 0848 R		PRM_NO:
+ 0471  E8 0105			    SHOW PRM_NO1
+				    MOV  AX, NUM1
+ 0474  50		     1	    PUSH AX
+ 0475  52		     1	    PUSH DX
+ 0476  8D 16 079C R	     1	    LEA  DX, PRM_YES2
+ 047A  B4 09		     1	    MOV  AH, 09h
+ 047C  CD 21		     1	    INT  21h
+ 047E  5A		     1	    POP  DX
+ 047F  58		     1	    POP  AX
+ 0480  E8 0126			    CALL PRINT_NUM
+ 0483  C3			    SHOW PRM_NO2
+				    CALL WAIT_ENTER
+ 0484				    RET
+				
+ 0484  50		     1	    PUSH AX
+ 0485  52		     1	    PUSH DX
+ 0486  8D 16 07B2 R	     1	    LEA  DX, PRM_NO1
+ 048A  B4 09		     1	    MOV  AH, 09h
+ 048C  CD 21		     1	    INT  21h
+ 048E  5A		     1	    POP  DX
+ 048F  58		     1	    POP  AX
+ 0490  A1 0848 R		PRM_FOUND:
+ 0493  E8 00E3			    MOV  DIVISOR, BX            ; show the factor that proved it composite
+				    SHOW PRM_NO1
+ 0496  50		     1	    PUSH AX
+ 0497  52		     1	    PUSH DX
+ 0498  8D 16 07B7 R	     1	    LEA  DX, PRM_NO2
+ 049C  B4 09		     1	    MOV  AH, 09h
+ 049E  CD 21		     1	    INT  21h
+ 04A0  5A		     1	    POP  DX
+ 04A1  58		     1	    POP  AX
+ 04A2  E8 0104			    MOV  AX, NUM1
+ 04A5  C3			    CALL PRINT_NUM
+				    SHOW PRM_NO2
+ 04A6				    SHOW PRM_FACTOR
+ 04A6  89 1E 0852 R		    MOV  AX, DIVISOR
+				    CALL PRINT_NUM
+ 04AA  50		     1	    PUSH AX
+ 04AB  52		     1	    PUSH DX
+ 04AC  8D 16 07B2 R	     1	    LEA  DX, PRM_NO1
+ 04B0  B4 09		     1	    MOV  AH, 09h
+ 04B2  CD 21		     1	    INT  21h
+ 04B4  5A		     1	    POP  DX
+ 04B5  58		     1	    POP  AX
+ 04B6  A1 0848 R		    SHOW PRM_CLOSE
+ 04B9  E8 00BD			    CALL WAIT_ENTER
+				    RET
+ 04BC  50		     1	    PUSH AX
+ 04BD  52		     1	    PUSH DX
+ 04BE  8D 16 07B7 R	     1	    LEA  DX, PRM_NO2
+ 04C2  B4 09		     1	    MOV  AH, 09h
+ 04C4  CD 21		     1	    INT  21h
+ 04C6  5A		     1	    POP  DX
+ 04C7  58		     1	    POP  AX
+				
+ 04C8  50		     1	    PUSH AX
+ 04C9  52		     1	    PUSH DX
+ 04CA  8D 16 07D1 R	     1	    LEA  DX, PRM_FACTOR
+ 04CE  B4 09		     1	    MOV  AH, 09h
+ 04D0  CD 21		     1	    INT  21h
+ 04D2  5A		     1	    POP  DX
+ 04D3  58		     1	    POP  AX
+ 04D4  A1 0852 R		PRM_BADNUM:
+ 04D7  E8 009F			    SHOW MSG_BADNUM
+				    CALL WAIT_ENTER
+ 04DA  50		     1	    PUSH AX
+ 04DB  52		     1	    PUSH DX
+ 04DC  8D 16 07E4 R	     1	    LEA  DX, PRM_CLOSE
+ 04E0  B4 09		     1	    MOV  AH, 09h
+ 04E2  CD 21		     1	    INT  21h
+ 04E4  5A		     1	    POP  DX
+ 04E5  58		     1	    POP  AX
+ 04E6  E8 00C0			    RET
+ 04E9  C3			PRM_BADRANGE:
+				    SHOW PRM_RANGE
+ 04EA				    CALL WAIT_ENTER
+				    RET
+ 04EA  50		     1	    PUSH AX
+ 04EB  52		     1	    PUSH DX
+ 04EC  8D 16 03A7 R	     1	    LEA  DX, MSG_BADNUM
+ 04F0  B4 09		     1	    MOV  AH, 09h
+ 04F2  CD 21		     1	    INT  21h
+ 04F4  5A		     1	    POP  DX
+ 04F5  58		     1	    POP  AX
+ 04F6  E8 00B0			PRIMECHK ENDP
+ 04F9  C3			
+ 04FA				;==============================================================================
+				; READ_LINE - read one line with DOS function 0Ah into INBUF.
+ 04FA  50		     1	    PUSH AX
+ 04FB  52		     1	    PUSH DX
+ 04FC  8D 16 0779 R	     1	    LEA  DX, PRM_RANGE
+ 0500  B4 09		     1	    MOV  AH, 09h
+ 0502  CD 21		     1	    INT  21h
+ 0504  5A		     1	    POP  DX
+ 0505  58		     1	    POP  AX
+ 0506  E8 00A0			; INBUF+1 receives the length, INBUF+2.. the characters (no CR).
+ 0509  C3			;==============================================================================
+ 050A				READ_LINE PROC
+				    LEA  DX, INBUF
+				    MOV  AH, 0Ah
+				    INT  21h
+				    SHOW CRLF                   ; DOS echoes CR only; finish the line
+				    RET
+ 050A				READ_LINE ENDP
+ 050A  8D 16 083E R		
+ 050E  B4 0A			;==============================================================================
+ 0510  CD 21			; READ_CHOICE - read exactly one visible character.
+				; Returns AL = character and CF = 0, or CF = 1 for an empty / too-long line.
+ 0512  50		     1	    PUSH AX
+ 0513  52		     1	    PUSH DX
+ 0514  8D 16 01D8 R	     1	    LEA  DX, CRLF
+ 0518  B4 09		     1	    MOV  AH, 09h
+ 051A  CD 21		     1	    INT  21h
+ 051C  5A		     1	    POP  DX
+ 051D  58		     1	    POP  AX
+ 051E  C3			;==============================================================================
+ 051F				READ_CHOICE PROC
+				    CALL READ_LINE
+				    CMP  BYTE PTR [INBUF+1], 1
+				    JNE  RC_BAD
+				    MOV  AL, [INBUF+2]
+				    CLC
+ 051F				    RET
+ 051F  E8 FFE8			RC_BAD:
+ 0522  80 3E 083F R 01		    STC
+ 0527  75 05			    RET
+ 0529  A0 0840 R		READ_CHOICE ENDP
+ 052C  F8			
+ 052D  C3			;==============================================================================
+ 052E				; READ_NUM - read an unsigned decimal number.
+ 052E  F9			; Returns AX = value with CF = 0, or CF = 1 if the text is empty, contains a
+ 052F  C3			; non-digit, has more than 5 digits, or is greater than 65535.
+ 0530				;==============================================================================
+				READ_NUM PROC
+				    PUSH BX
+				    PUSH CX
+				    PUSH DX
+				    PUSH SI
+				    PUSH BP
+ 0530				
+ 0530  53			    CALL READ_LINE
+ 0531  51			
+ 0532  52			    MOV  CL, [INBUF+1]          ; CL = number of characters typed
+ 0533  56			    XOR  CH, CH
+ 0534  55			    JCXZ RN_BAD                 ; empty line
+				    CMP  CX, 5
+ 0535  E8 FFD2			    JA   RN_BAD                 ; 6+ digits cannot fit in 16 bits
+				
+ 0538  8A 0E 083F R		    LEA  SI, INBUF+2
+ 053C  32 ED			    XOR  AX, AX                 ; AX = accumulator
+ 053E  E3 32			    MOV  BX, 10
+ 0540  83 F9 05			
+ 0543  77 2D			RN_LOOP:
+				    MOV  DX, AX                 ; keep the accumulator
+ 0545  8D 36 0840 R		    MOV  AL, [SI]               ; next character
+ 0549  33 C0			    CMP  AL, '0'
+ 054B  BB 000A			    JB   RN_BAD                 ; below '0'
+				    CMP  AL, '9'
+ 054E				    JA   RN_BAD                 ; above '9'
+ 054E  8B D0			    SUB  AL, '0'
+ 0550  8A 04			    XOR  AH, AH
+ 0552  3C 30			    MOV  BP, AX                 ; BP = digit value
+ 0554  72 1C			
+ 0556  3C 39			    MOV  AX, DX
+ 0558  77 18			    MUL  BX                     ; DX:AX = accumulator * 10
+ 055A  2C 30			    OR   DX, DX
+ 055C  32 E4			    JNZ  RN_BAD                 ; overflow past 65535
+ 055E  8B E8			    ADD  AX, BP
+				    JC   RN_BAD                 ; overflow when adding the digit
+ 0560  8B C2			    INC  SI
+ 0562  F7 E3			    LOOP RN_LOOP                ; repeat for every character
+ 0564  0B D2			
+ 0566  75 0A			    CLC                         ; success flag
+ 0568  03 C5			    JMP  RN_DONE
+ 056A  72 06			RN_BAD:
+ 056C  46			    STC                         ; failure flag
+ 056D  E2 DF			RN_DONE:
+				    POP  BP
+ 056F  F8			    POP  SI
+ 0570  EB 01			    POP  DX
+ 0572				    POP  CX
+ 0572  F9			    POP  BX
+ 0573				    RET
+ 0573  5D			READ_NUM ENDP
+ 0574  5E			
+ 0575  5A			;==============================================================================
+ 0576  59			; PRINT_NUM - print AX as an unsigned decimal number.
+ 0577  5B			; Digits are produced by repeated DIV 10, pushed, then popped in reverse.
+ 0578  C3			;==============================================================================
+ 0579				PRINT_NUM PROC
+				    PUSH AX
+				    PUSH BX
+				    PUSH CX
+				    PUSH DX
+				
+ 0579				    MOV  BX, 10
+ 0579  50			    XOR  CX, CX                 ; digit count
+ 057A  53			    CMP  AX, 0
+ 057B  51			    JNE  PN_DIVIDE
+ 057C  52			    MOV  DL, '0'                ; special case: zero
+				    MOV  AH, 02h
+ 057D  BB 000A			    INT  21h
+ 0580  33 C9			    JMP  PN_DONE
+ 0582  83 F8 00			
+ 0585  75 08			PN_DIVIDE:
+ 0587  B2 30			    XOR  DX, DX
+ 0589  B4 02			    DIV  BX                     ; AX = quotient, DX = remainder
+ 058B  CD 21			    PUSH DX                     ; save this digit
+ 058D  EB 15			    INC  CX
+				    CMP  AX, 0
+ 058F				    JNE  PN_DIVIDE
+ 058F  33 D2			
+ 0591  F7 F3			PN_PRINT:
+ 0593  52			    POP  DX
+ 0594  41			    ADD  DL, '0'                ; remainder -> ASCII
+ 0595  83 F8 00			    MOV  AH, 02h
+ 0598  75 F5			    INT  21h
+				    LOOP PN_PRINT
+ 059A				
+ 059A  5A			PN_DONE:
+ 059B  80 C2 30			    POP  DX
+ 059E  B4 02			    POP  CX
+ 05A0  CD 21			    POP  BX
+ 05A2  E2 F6			    POP  AX
+				    RET
+ 05A4				PRINT_NUM ENDP
+ 05A4  5A			
+ 05A5  59			;==============================================================================
+ 05A6  5B			; WAIT_ENTER - give the user time to read the result.
+ 05A7  58			;==============================================================================
+ 05A8  C3			WAIT_ENTER PROC
+ 05A9				    SHOW MSG_ENTER
+				    CALL READ_LINE
+				    RET
+				WAIT_ENTER ENDP
+				
+ 05A9				;==============================================================================
+				; CLRSCR - clear the 80x25 text screen and put the cursor at the top left.
+ 05A9  50		     1	    PUSH AX
+ 05AA  52		     1	    PUSH DX
+ 05AB  8D 16 081D R	     1	    LEA  DX, MSG_ENTER
+ 05AF  B4 09		     1	    MOV  AH, 09h
+ 05B1  CD 21		     1	    INT  21h
+ 05B3  5A		     1	    POP  DX
+ 05B4  58		     1	    POP  AX
+ 05B5  E8 FF52			;==============================================================================
+ 05B8  C3			CLRSCR PROC
+ 05B9				    MOV  AX, 0600h              ; scroll whole window, blank it
+				    MOV  BH, 07h                ; normal attribute
+				    MOV  CX, 0000h              ; upper left
+				    MOV  DX, 184Fh              ; lower right (row 24, column 79)
+				    INT  10h
+ 05B9				    MOV  AH, 02h                ; set cursor position
+ 05B9  B8 0600			    XOR  BH, BH
+ 05BC  B7 07			    XOR  DX, DX
+ 05BE  B9 0000			    INT  10h
+ 05C1  BA 184F			    RET
+ 05C4  CD 10			CLRSCR ENDP
+ 05C6  B4 02			
+ 05C8  32 FF			END MAIN
+ 05CA  33 D2
+ 05CC  CD 10
+ 05CE  C3
+ 05CF
+Microsoft (R) Macro Assembler Version 6.11d		    12/03/26 23:31:22
+MENU.ASM						     Symbols 2 - 1
+
+
+
+
+Macros:
+
+                N a m e                 Type
+
+SHOW . . . . . . . . . . . . . .	Proc
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0854	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0100	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 05CF	  Word	  Public  'CODE'	
+
+
+Procedures,  parameters and locals:
+
+                N a m e                 Type     Value    Attr
+
+CALCULATOR . . . . . . . . . . .	P Near	 008F	  _TEXT	Length= 01C4 Public
+  CALC_LOOP  . . . . . . . . . .	L Near	 008F	  _TEXT	
+  CALC_SHOW  . . . . . . . . . .	L Near	 009E	  _TEXT	
+  CALC_ADD . . . . . . . . . . .	L Near	 010F	  _TEXT	
+  CALC_SUB . . . . . . . . . . .	L Near	 0139	  _TEXT	
+  CALC_SUB_POS . . . . . . . . .	L Near	 016D	  _TEXT	
+  CALC_MUL . . . . . . . . . . .	L Near	 0192	  _TEXT	
+  CALC_DIV . . . . . . . . . . .	L Near	 01BB	  _TEXT	
+  CALC_OVERFLOW  . . . . . . . .	L Near	 0204	  _TEXT	
+  CALC_DIVZERO . . . . . . . . .	L Near	 0212	  _TEXT	
+  CALC_BADNUM  . . . . . . . . .	L Near	 0220	  _TEXT	
+  CALC_BAD . . . . . . . . . . .	L Near	 022E	  _TEXT	
+  CALC_PAUSE . . . . . . . . . .	L Near	 024C	  _TEXT	
+  CALC_BACK  . . . . . . . . . .	L Near	 0252	  _TEXT	
+CLRSCR . . . . . . . . . . . . .	P Near	 05B9	  _TEXT	Length= 0016 Public
+FACTORIAL  . . . . . . . . . . .	P Near	 0253	  _TEXT	Length= 0075 Public
+  FACT_LOOP  . . . . . . . . . .	L Near	 027F	  _TEXT	
+  FACT_DONE  . . . . . . . . . .	L Near	 0283	  _TEXT	
+  FACT_BADNUM  . . . . . . . . .	L Near	 02A8	  _TEXT	
+  FACT_BADRANGE  . . . . . . . .	L Near	 02B8	  _TEXT	
+MAIN . . . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 008F Public
+  MENU_LOOP  . . . . . . . . . .	L Near	 0005	  _TEXT	
+  MENU_SHOW  . . . . . . . . . .	L Near	 0014	  _TEXT	
+  MENU_BAD . . . . . . . . . . .	L Near	 0045	  _TEXT	
+  DO_CALC  . . . . . . . . . . .	L Near	 0062	  _TEXT	
+  DO_FACT  . . . . . . . . . . .	L Near	 0067	  _TEXT	
+  DO_SUM . . . . . . . . . . . .	L Near	 006C	  _TEXT	
+  DO_TABLE . . . . . . . . . . .	L Near	 0071	  _TEXT	
+  DO_PRIME . . . . . . . . . . .	L Near	 0076	  _TEXT	
+  DO_EXIT  . . . . . . . . . . .	L Near	 007B	  _TEXT	
+PRIMECHK . . . . . . . . . . . .	P Near	 0409	  _TEXT	Length= 0101 Public
+  PRM_CHECK  . . . . . . . . . .	L Near	 0444	  _TEXT	
+  PRM_YES  . . . . . . . . . . .	L Near	 0462	  _TEXT	
+  PRM_NO . . . . . . . . . . . .	L Near	 0484	  _TEXT	
+  PRM_FOUND  . . . . . . . . . .	L Near	 04A6	  _TEXT	
+  PRM_BADNUM . . . . . . . . . .	L Near	 04EA	  _TEXT	
+  PRM_BADRANGE . . . . . . . . .	L Near	 04FA	  _TEXT	
+PRINT_NUM  . . . . . . . . . . .	P Near	 0579	  _TEXT	Length= 0030 Public
+  PN_DIVIDE  . . . . . . . . . .	L Near	 058F	  _TEXT	
+  PN_PRINT . . . . . . . . . . .	L Near	 059A	  _TEXT	
+  PN_DONE  . . . . . . . . . . .	L Near	 05A4	  _TEXT	
+READ_CHOICE  . . . . . . . . . .	P Near	 051F	  _TEXT	Length= 0011 Public
+  RC_BAD . . . . . . . . . . . .	L Near	 052E	  _TEXT	
+READ_LINE  . . . . . . . . . . .	P Near	 050A	  _TEXT	Length= 0015 Public
+READ_NUM . . . . . . . . . . . .	P Near	 0530	  _TEXT	Length= 0049 Public
+  RN_LOOP  . . . . . . . . . . .	L Near	 054E	  _TEXT	
+  RN_BAD . . . . . . . . . . . .	L Near	 0572	  _TEXT	
+  RN_DONE  . . . . . . . . . . .	L Near	 0573	  _TEXT	
+SUMN . . . . . . . . . . . . . .	P Near	 02C8	  _TEXT	Length= 0077 Public
+  SUM_LOOP . . . . . . . . . . .	L Near	 02F6	  _TEXT	
+  SUM_BADNUM . . . . . . . . . .	L Near	 031F	  _TEXT	
+  SUM_BADRANGE . . . . . . . . .	L Near	 032F	  _TEXT	
+TABLE  . . . . . . . . . . . . .	P Near	 033F	  _TEXT	Length= 00CA Public
+  TAB_LOOP . . . . . . . . . . .	L Near	 0399	  _TEXT	
+  TAB_BADNUM . . . . . . . . . .	L Near	 03E9	  _TEXT	
+  TAB_BADRANGE . . . . . . . . .	L Near	 03F9	  _TEXT	
+WAIT_ENTER . . . . . . . . . . .	P Near	 05A9	  _TEXT	Length= 0010 Public
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+CALC_MENUTXT . . . . . . . . . .	Byte	 0270	  _DATA	
+CALC_TITLE . . . . . . . . . . .	Byte	 01EF	  _DATA	
+CRLF . . . . . . . . . . . . . .	Byte	 01D8	  _DATA	
+DIVISOR  . . . . . . . . . . . .	Word	 0852	  _DATA	
+FACT_LABEL . . . . . . . . . . .	Byte	 0533	  _DATA	
+FACT_PROMPT  . . . . . . . . . .	Byte	 04F4	  _DATA	
+FACT_RANGE . . . . . . . . . . .	Byte	 0508	  _DATA	
+FACT_TITLE . . . . . . . . . . .	Byte	 0476	  _DATA	
+INBUF  . . . . . . . . . . . . .	Byte	 083E	  _DATA	
+MENUTXT  . . . . . . . . . . . .	Byte	 008A	  _DATA	
+MSG_BADNUM . . . . . . . . . . .	Byte	 03A7	  _DATA	
+MSG_BADOPT . . . . . . . . . . .	Byte	 0444	  _DATA	
+MSG_BYE  . . . . . . . . . . . .	Byte	 07E8	  _DATA	
+MSG_DIVZERO  . . . . . . . . . .	Byte	 03D8	  _DATA	
+MSG_ENTER  . . . . . . . . . . .	Byte	 081D	  _DATA	
+MSG_EQ . . . . . . . . . . . . .	Byte	 01DF	  _DATA	
+MSG_INVALID  . . . . . . . . . .	Byte	 01A6	  _DATA	
+MSG_NEG  . . . . . . . . . . . .	Byte	 0437	  _DATA	
+MSG_NUM1 . . . . . . . . . . . .	Byte	 033D	  _DATA	
+MSG_NUM2 . . . . . . . . . . . .	Byte	 0361	  _DATA	
+MSG_OVFLOW . . . . . . . . . . .	Byte	 0406	  _DATA	
+MSG_QUOT . . . . . . . . . . . .	Byte	 0385	  _DATA	
+MSG_REM  . . . . . . . . . . . .	Byte	 0396	  _DATA	
+MSG_RESULT . . . . . . . . . . .	Byte	 01E3	  _DATA	
+MSG_X  . . . . . . . . . . . . .	Byte	 01DB	  _DATA	
+NUM1 . . . . . . . . . . . . . .	Word	 0848	  _DATA	
+NUM2 . . . . . . . . . . . . . .	Word	 084A	  _DATA	
+PRM_CLOSE  . . . . . . . . . . .	Byte	 07E4	  _DATA	
+PRM_FACTOR . . . . . . . . . . .	Byte	 07D1	  _DATA	
+PRM_NO1  . . . . . . . . . . . .	Byte	 07B2	  _DATA	
+PRM_NO2  . . . . . . . . . . . .	Byte	 07B7	  _DATA	
+PRM_PROMPT . . . . . . . . . . .	Byte	 0761	  _DATA	
+PRM_RANGE  . . . . . . . . . . .	Byte	 0779	  _DATA	
+PRM_TITLE  . . . . . . . . . . .	Byte	 06E0	  _DATA	
+PRM_YES1 . . . . . . . . . . . .	Byte	 0797	  _DATA	
+PRM_YES2 . . . . . . . . . . . .	Byte	 079C	  _DATA	
+PROD . . . . . . . . . . . . . .	Word	 0850	  _DATA	
+REMAIN . . . . . . . . . . . . .	Word	 084E	  _DATA	
+RESULT . . . . . . . . . . . . .	Word	 084C	  _DATA	
+SUM_LABEL  . . . . . . . . . . .	Byte	 05FB	  _DATA	
+SUM_PROMPT . . . . . . . . . . .	Byte	 05B8	  _DATA	
+SUM_RANGE  . . . . . . . . . . .	Byte	 05CE	  _DATA	
+SUM_TITLE  . . . . . . . . . . .	Byte	 053D	  _DATA	
+TAB_HEAD1  . . . . . . . . . . .	Byte	 06C8	  _DATA	
+TAB_HEAD2  . . . . . . . . . . .	Byte	 06D7	  _DATA	
+TAB_INDENT . . . . . . . . . . .	Byte	 06DD	  _DATA	
+TAB_PROMPT . . . . . . . . . . .	Byte	 0687	  _DATA	
+TAB_RANGE  . . . . . . . . . . .	Byte	 069C	  _DATA	
+TAB_TITLE  . . . . . . . . . . .	Byte	 0606	  _DATA	
+TITLE1 . . . . . . . . . . . . .	Byte	 0000	  _DATA	
+
+	   0 Warnings
+	   0 Errors

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1480" viewBox="0 0 1240 1480">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <style>
+  .box   { fill:#eef4ff; stroke:#1f4e8c; stroke-width:2; }
+  .feat  { fill:#f3f0ff; stroke:#4c3d8f; stroke-width:2; }
+  .svc   { fill:#e8f5e9; stroke:#2e7d32; stroke-width:2; }
+  .sys   { fill:#fff7e6; stroke:#a15c00; stroke-width:2; }
+  .term  { fill:#e8f5e9; stroke:#2e7d32; stroke-width:2; }
+  .mem   { fill:#dbeafe; stroke:#1f4e8c; stroke-width:2; }
+  .mem2  { fill:#ede9fe; stroke:#4c3d8f; stroke-width:2; }
+  .mem3  { fill:#fef3c7; stroke:#a15c00; stroke-width:2; }
+  .t     { font-family:'Segoe UI',Arial,sans-serif; font-size:15px; fill:#0f172a; text-anchor:middle; dominant-baseline:middle; }
+  .tb    { font-weight:600; }
+  .small { font-size:12.5px; fill:#334155; }
+  .lbl   { font-family:'Segoe UI',Arial,sans-serif; font-size:12.5px; fill:#334155; }
+  .mono  { font-family:Consolas,monospace; font-size:13px; fill:#0f172a; }
+  .title { font-family:'Segoe UI',Arial,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
+  .sub   { font-family:'Segoe UI',Arial,sans-serif; font-size:13px; fill:#475569; }
+  .ln    { stroke:#334155; stroke-width:2; fill:none; marker-end:url(#arrow); }
+  .lnn   { stroke:#334155; stroke-width:2; fill:none; }
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="title" x="30" y="34" text-anchor="start">Input validation flow - READ_NUM</text>
+<text class="sub" x="30" y="58" text-anchor="start">Every number typed by the user passes through these checks before it is used</text>
+<ellipse class="term" cx="430" cy="76" rx="110" ry="26"/>
+<text class="t tb" x="430" y="76">READ_NUM</text>
+
+<line class="ln" x1="430" y1="102" x2="430" y2="124"/>
+<rect class="box" x="240" y="124" width="380" height="56" rx="8"/>
+<text class="t tb" x="430" y="143">Read one line into INBUF</text>
+<text class="t small" x="430" y="161">INT 21h / AH = 0Ah</text>
+<line class="ln" x1="430" y1="180" x2="430" y2="206"/>
+<polygon class="dec" points="430,206 600,266 430,326 260,266" fill="#fff7e6" stroke="#a15c00" stroke-width="2"/>
+<text class="t tb" x="430" y="257">length = 0 ?</text>
+<text class="t small" x="430" y="275">(empty line)</text>
+<line class="ln" x1="430" y1="326" x2="430" y2="352"/>
+<polygon class="dec" points="430,352 600,412 430,472 260,412" fill="#fff7e6" stroke="#a15c00" stroke-width="2"/>
+<text class="t tb" x="430" y="403">length &gt; 5 ?</text>
+<text class="t small" x="430" y="421">(too many digits)</text>
+<line class="ln" x1="430" y1="472" x2="430" y2="498"/>
+<rect class="box" x="240" y="498" width="380" height="56" rx="8"/>
+<text class="t tb" x="430" y="517">SI = INBUF+2,  AX = 0,  BX = 10</text>
+<text class="t small" x="430" y="535">CX = length</text>
+<line class="ln" x1="430" y1="554" x2="430" y2="580"/>
+<polygon class="dec" points="430,580 600,640 430,700 260,640" fill="#fff7e6" stroke="#a15c00" stroke-width="2"/>
+<text class="t tb" x="430" y="640">more characters ?</text>
+<line class="ln" x1="430" y1="700" x2="430" y2="726"/>
+<rect class="box" x="240" y="726" width="380" height="56" rx="8"/>
+<text class="t tb" x="430" y="745">AL = [SI]</text>
+<text class="t small" x="430" y="763">digit = AL - '0'</text>
+<line class="ln" x1="430" y1="782" x2="430" y2="808"/>
+<polygon class="dec" points="430,808 600,868 430,928 260,868" fill="#fff7e6" stroke="#a15c00" stroke-width="2"/>
+<text class="t tb" x="430" y="868">'0' &lt;= AL &lt;= '9' ?</text>
+<line class="ln" x1="430" y1="928" x2="430" y2="954"/>
+<rect class="box" x="240" y="954" width="380" height="56" rx="8"/>
+<text class="t tb" x="430" y="973">DX = AX  (save the accumulator)</text>
+<text class="t small" x="430" y="991">AX = AX * 10  (MUL BX)</text>
+<line class="ln" x1="430" y1="1010" x2="430" y2="1036"/>
+<polygon class="dec" points="430,1036 600,1096 430,1156 260,1096" fill="#fff7e6" stroke="#a15c00" stroke-width="2"/>
+<text class="t tb" x="430" y="1087">DX = 0 ?</text>
+<text class="t small" x="430" y="1105">(product &lt;= 65535)</text>
+<line class="ln" x1="430" y1="1156" x2="430" y2="1182"/>
+<rect class="box" x="240" y="1182" width="380" height="56" rx="8"/>
+<text class="t tb" x="430" y="1210">AX = AX + digit</text>
+<line class="ln" x1="430" y1="1238" x2="430" y2="1264"/>
+<polygon class="dec" points="430,1264 600,1324 430,1384 260,1324" fill="#fff7e6" stroke="#a15c00" stroke-width="2"/>
+<text class="t tb" x="430" y="1324">carry = 0 ?</text>
+<polyline class="lnn" points="260,1324 100,1324 100,570 430,570" />
+<text class="lbl" x="112" y="690" text-anchor="start">next</text>
+<text class="lbl" x="112" y="708" text-anchor="start">digit</text>
+<polyline class="ln" points="260,640 60,640 60,1394 118,1394" />
+<text class="lbl" x="70" y="660" text-anchor="start">No</text>
+<rect class="svc" x="120" y="1368" width="320" height="54" rx="8"/>
+<text class="t tb" x="280" y="1386">Return CF = 0</text>
+<text class="t small" x="280" y="1404">AX = value</text>
+<line class="ln" x1="600" y1="266" x2="1120" y2="266"/>
+<text class="lbl" x="1080,258" y="undefined">No</text>
+<line class="ln" x1="600" y1="412" x2="1120" y2="412"/>
+<line class="ln" x1="600" y1="868" x2="1120" y2="868"/>
+<line class="ln" x1="600" y1="1096" x2="1120" y2="1096"/>
+<line class="ln" x1="600" y1="1324" x2="1120" y2="1324"/>
+<line class="lnn" x1="1120" y1="266" x2="1120" y2="1366" />
+<polygon points="1120,1368 1114,1358 1126,1358" fill="#334155"/>
+<rect class="msg" x="760" y="1368" width="400" height="58" rx="8"/>
+<text class="t tb" x="960" y="1388">Return CF = 1</text>
+<text class="t small" x="960" y="1406">input rejected; caller shows a message</text>
+</svg>

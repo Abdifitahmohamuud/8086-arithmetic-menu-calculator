@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1640" viewBox="0 0 1240 1640">
+
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <style>
+    .box   { fill:#eef4ff; stroke:#1f4e8c; stroke-width:2; }
+    .feat  { fill:#f3f0ff; stroke:#4c3d8f; stroke-width:2; }
+    .dec   { fill:#fff7e6; stroke:#a15c00; stroke-width:2; }
+    .term  { fill:#e8f5e9; stroke:#2e7d32; stroke-width:2; }
+    .msg   { fill:#ffecec; stroke:#a61b1b; stroke-width:2; }
+    .t     { font-family:'Segoe UI',Arial,sans-serif; font-size:15px; fill:#0f172a; text-anchor:middle; dominant-baseline:middle; }
+    .tb    { font-weight:600; }
+    .small { font-size:13px; fill:#334155; }
+    .lbl   { font-family:'Segoe UI',Arial,sans-serif; font-size:13px; fill:#334155; }
+    .ln    { stroke:#334155; stroke-width:2; fill:none; marker-end:url(#arrow); }
+    .lnn   { stroke:#334155; stroke-width:2; fill:none; }
+    .title { font-family:'Segoe UI',Arial,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
+    .sub   { font-family:'Segoe UI',Arial,sans-serif; font-size:13px; fill:#475569; }
+  </style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="title" x="30" y="30">Flowchart - menu-driven 8086 application (MENU.ASM)</text>
+<text class="sub" x="30" y="52">Group 5 - CMP / conditional jumps / LOOP / validated input</text>
+<ellipse class="term" cx="440" cy="90" rx="95" ry="26"/>
+<text class="t tb" x="440" y="90">START</text>
+<rect class="box" x="270" y="140" width="340" height="50" rx="7"/>
+<text class="t tb" x="440" y="156">Initialise DS</text>
+<text class="t small" x="440" y="174">MOV AX,@DATA / MOV DS,AX</text>
+<rect class="box" x="270" y="230" width="340" height="60" rx="7"/>
+<text class="t tb" x="440" y="251">Clear screen and show main menu</text>
+<text class="t small" x="440" y="269">six numbered options</text>
+<rect class="box" x="270" y="330" width="340" height="50" rx="7"/>
+<text class="t tb" x="440" y="346">Read menu choice</text>
+<text class="t small" x="440" y="364">READ_CHOICE -&gt; AL</text>
+<polygon class="dec" points="440,385 605,445 440,505 275,445"/>
+<text class="t tb" x="440" y="445">Is 1 &lt;= choice &lt;= 6 ?</text>
+<line class="ln" x1="440" y1="116" x2="440" y2="140"/>
+<line class="ln" x1="440" y1="190" x2="440" y2="230"/>
+<line class="ln" x1="440" y1="290" x2="440" y2="330"/>
+<line class="ln" x1="440" y1="380" x2="440" y2="385"/>
+<line class="ln" x1="440" y1="505" x2="440" y2="520"/>
+<text class="lbl" x="452" y="516">Yes</text>
+<polygon class="dec" points="440,520 605,575 440,630 275,575"/>
+<text class="t tb" x="440" y="575">Is choice = 6 ?</text>
+<line class="ln" x1="605" y1="575" x2="700" y2="575"/>
+<text class="lbl" x="645" y="566">Yes</text>
+<rect class="term" x="700" y="548" width="360" height="54" rx="7"/>
+<text class="t tb" x="880" y="575">Display farewell message</text>
+<ellipse class="term" cx="880" cy="665" rx="85" ry="27"/>
+<text class="t tb" x="880" y="665">END</text>
+<line class="ln" x1="880" y1="602" x2="880" y2="638"/>
+<line class="ln" x1="440" y1="630" x2="440" y2="645"/>
+<text class="lbl" x="452" y="641">No</text>
+<polygon class="dec" points="440,645 605,700 440,755 275,700"/>
+<text class="t tb" x="440" y="700">Is choice = 1 ?</text>
+<rect class="feat" x="700" y="670" width="360" height="60" rx="7"/>
+<text class="t tb" x="880" y="691">1. Simple Calculator</text>
+<text class="t small" x="880" y="709">(+ - * /)</text>
+<line class="ln" x1="605" y1="700" x2="700" y2="700"/>
+<text class="lbl" x="648" y="691">Yes</text>
+<line class="lnn" x1="1060" y1="700" x2="1120" y2="700"/>
+<rect class="feat" x="700" y="820" width="360" height="60" rx="7"/>
+<text class="t tb" x="880" y="841">2. Factorial of N</text>
+<text class="t small" x="880" y="859">(LOOP, N = 0..8)</text>
+<line class="ln" x1="605" y1="850" x2="700" y2="850"/>
+<text class="lbl" x="648" y="841">Yes</text>
+<line class="lnn" x1="1060" y1="850" x2="1120" y2="850"/>
+<polygon class="dec" points="440,795 605,850 440,905 275,850"/>
+<text class="t tb" x="440" y="850">Is choice = 2 ?</text>
+<line class="ln" x1="440" y1="755" x2="440" y2="795"/>
+<text class="lbl" x="452" y="777">No</text>
+<rect class="feat" x="700" y="970" width="360" height="60" rx="7"/>
+<text class="t tb" x="880" y="991">3. Sum of 1..N</text>
+<text class="t small" x="880" y="1009">(LOOP, N = 1..255)</text>
+<line class="ln" x1="605" y1="1000" x2="700" y2="1000"/>
+<text class="lbl" x="648" y="991">Yes</text>
+<line class="lnn" x1="1060" y1="1000" x2="1120" y2="1000"/>
+<polygon class="dec" points="440,945 605,1000 440,1055 275,1000"/>
+<text class="t tb" x="440" y="1000">Is choice = 3 ?</text>
+<line class="ln" x1="440" y1="905" x2="440" y2="945"/>
+<text class="lbl" x="452" y="927">No</text>
+<rect class="feat" x="700" y="1120" width="360" height="60" rx="7"/>
+<text class="t tb" x="880" y="1141">4. Multiplication Table</text>
+<text class="t small" x="880" y="1159">(nested loops, N = 1..20)</text>
+<line class="ln" x1="605" y1="1150" x2="700" y2="1150"/>
+<text class="lbl" x="648" y="1141">Yes</text>
+<line class="lnn" x1="1060" y1="1150" x2="1120" y2="1150"/>
+<polygon class="dec" points="440,1095 605,1150 440,1205 275,1150"/>
+<text class="t tb" x="440" y="1150">Is choice = 4 ?</text>
+<line class="ln" x1="440" y1="1055" x2="440" y2="1095"/>
+<text class="lbl" x="452" y="1077">No</text>
+<rect class="feat" x="700" y="1270" width="360" height="60" rx="7"/>
+<text class="t tb" x="880" y="1291">5. Prime Checker</text>
+<text class="t small" x="880" y="1309">(trial division)</text>
+<line class="ln" x1="605" y1="1300" x2="700" y2="1300"/>
+<text class="lbl" x="648" y="1291">Yes</text>
+<line class="lnn" x1="1060" y1="1300" x2="1120" y2="1300"/>
+<polygon class="dec" points="440,1245 605,1300 440,1355 275,1300"/>
+<text class="t tb" x="440" y="1300">Is choice = 5 ?</text>
+<line class="ln" x1="440" y1="1205" x2="440" y2="1245"/>
+<text class="lbl" x="452" y="1227">No</text>
+<line class="ln" x1="440" y1="1355" x2="440" y2="1390"/>
+<text class="lbl" x="452" y="1372">No</text>
+<rect class="msg" x="270" y="1390" width="340" height="54" rx="7"/>
+<text class="t tb" x="440" y="1408">Defensive fallback:</text>
+<text class="t small" x="440" y="1426">show 'Invalid choice'</text>
+<line class="lnn" x1="440" y1="1444" x2="440" y2="1500"/>
+<polyline class="ln" points="1120,700 1120,1500 150,1500 150,260 270,260"/>
+<text class="lbl" x="620" y="1488">after any option: Press Enter, then return to the main menu</text>
+<line class="ln" x1="605" y1="445" x2="700" y2="445"/>
+<text class="lbl" x="648" y="436">No</text>
+<rect class="msg" x="700" y="418" width="360" height="54" rx="7"/>
+<text class="t tb" x="880" y="436">Show 'Invalid choice' message</text>
+<text class="t small" x="880" y="454">then show the menu again</text>
+<polyline class="ln" points="1060,445 1170,445 1170,260 610,260"/>
+<text class="lbl" x="1178" y="330" transform="rotate(90 1178 330)">back to the menu</text>
+<rect x="30" y="1545" width="1180" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text class="lbl" x="48" y="1567">Legend:</text>
+<rect x="120" y="1555" width="42" height="20" rx="4" class="term"/><text class="lbl" x="170" y="1570">start / end</text>
+<rect x="270" y="1555" width="42" height="20" rx="4" class="box"/><text class="lbl" x="320" y="1570">process</text>
+<polygon class="dec" points="427,1551 455,1565 427,1579 399,1565"/><text class="lbl" x="465" y="1570">decision (CMP + Jcc)</text>
+<rect x="640" y="1555" width="42" height="20" rx="4" class="feat"/><text class="lbl" x="690" y="1570">menu option</text>
+<rect x="800" y="1555" width="42" height="20" rx="4" class="msg"/><text class="lbl" x="850" y="1570">error / validation message</text>
+<text class="lbl" x="48" y="1593">The program never falls through from one option into the next: every branch ends with JMP or RET.</text>
+</svg>

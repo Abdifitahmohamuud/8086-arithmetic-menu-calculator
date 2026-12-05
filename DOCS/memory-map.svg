@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="980" viewBox="0 0 1240 980">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <style>
+  .box   { fill:#eef4ff; stroke:#1f4e8c; stroke-width:2; }
+  .feat  { fill:#f3f0ff; stroke:#4c3d8f; stroke-width:2; }
+  .svc   { fill:#e8f5e9; stroke:#2e7d32; stroke-width:2; }
+  .sys   { fill:#fff7e6; stroke:#a15c00; stroke-width:2; }
+  .term  { fill:#e8f5e9; stroke:#2e7d32; stroke-width:2; }
+  .mem   { fill:#dbeafe; stroke:#1f4e8c; stroke-width:2; }
+  .mem2  { fill:#ede9fe; stroke:#4c3d8f; stroke-width:2; }
+  .mem3  { fill:#fef3c7; stroke:#a15c00; stroke-width:2; }
+  .t     { font-family:'Segoe UI',Arial,sans-serif; font-size:15px; fill:#0f172a; text-anchor:middle; dominant-baseline:middle; }
+  .tb    { font-weight:600; }
+  .small { font-size:12.5px; fill:#334155; }
+  .lbl   { font-family:'Segoe UI',Arial,sans-serif; font-size:12.5px; fill:#334155; }
+  .mono  { font-family:Consolas,monospace; font-size:13px; fill:#0f172a; }
+  .title { font-family:'Segoe UI',Arial,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
+  .sub   { font-family:'Segoe UI',Arial,sans-serif; font-size:13px; fill:#475569; }
+  .ln    { stroke:#334155; stroke-width:2; fill:none; marker-end:url(#arrow); }
+  .lnn   { stroke:#334155; stroke-width:2; fill:none; }
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="title" x="30" y="34" text-anchor="start">Memory design - segment and data layout</text>
+<text class="sub" x="30" y="58" text-anchor="start">MASM .MODEL SMALL: separate 64 KB code, data and stack segments; offsets taken from MENU.LST</text>
+<text class="tb" x="30" y="110" text-anchor="start">_TEXT (code)</text>
+<rect class="mem" x="220" y="88" width="880" height="58" rx="6"/>
+<text class="t" x="660" y="108" text-anchor="start">0000h - 05CEh   (1 487 bytes of code)</text>
+<text class="small" x="660" y="128" text-anchor="start">MAIN, CALCULATOR, FACTORIAL, SUMN, TABLE, PRIMECHK + helpers</text>
+<text class="mono" x="1115" y="112" text-anchor="start">CS:IP</text>
+<text class="tb" x="30" y="206" text-anchor="start">_DATA (DGROUP)</text>
+<rect class="mem2" x="220" y="184" width="880" height="58" rx="6"/>
+<text class="t" x="660" y="204" text-anchor="start">0000h - 0853h   (2 132 bytes of messages and variables)</text>
+<text class="small" x="660" y="224" text-anchor="start">TITLE1, MENUTXT, prompts, error messages, INBUF, NUM1 ... DIVISOR</text>
+<text class="mono" x="1115" y="208" text-anchor="start">DS</text>
+<text class="tb" x="30" y="302" text-anchor="start">STACK</text>
+<rect class="mem3" x="220" y="280" width="880" height="58" rx="6"/>
+<text class="t" x="660" y="300" text-anchor="start">0100h bytes = 256 bytes reserved by  .STACK 100h</text>
+<text class="small" x="660" y="320" text-anchor="start">SS:SP points to the top; CALL / PUSH grow it downwards</text>
+<text class="mono" x="1115" y="304" text-anchor="start">SS:SP</text>
+<text class="tb" x="30" y="392" text-anchor="start">Data segment detail (bar is not to scale)</text>
+<rect class="mem2" x="60" y="408" width="1120" height="70" rx="6"/>
+<rect x="60" y="408" width="820" height="70" fill="#dbeafe" stroke="none"/>
+<rect x="880" y="408" width="60" height="70" fill="#fde68a" stroke="none"/>
+<rect x="940" y="408" width="240" height="70" fill="#ddd6fe" stroke="none"/>
+<text class="t" x="470" y="430" text-anchor="start">0000h - 083Dh   messages and prompts (2 110 bytes)</text>
+<text class="small" x="470" y="450" text-anchor="start">TITLE1 at 0000h, MENUTXT at 008Ah, MSG_INVALID at 01A6h ...</text>
+<text class="small" x="910" y="430" text-anchor="start">INBUF</text>
+<text class="mono" x="910" y="450" text-anchor="start">083Eh</text>
+<text class="small" x="1060" y="430" text-anchor="start">variables</text>
+<text class="mono" x="1060" y="450" text-anchor="start">0848h-0853h</text>
+<text class="lbl" x="60" y="518" text-anchor="start">Variables at the end of _DATA:</text>
+<rect class="mem2" x="60" y="534" width="350" height="82" rx="6"/>
+<text class="tb" x="235" y="558" text-anchor="start">NUM1</text>
+<text class="mono" x="235" y="578" text-anchor="start">0848h  (2 bytes)</text>
+<text class="small" x="235" y="600" text-anchor="start">first operand / general input</text>
+<rect class="mem2" x="440" y="534" width="350" height="82" rx="6"/>
+<text class="tb" x="615" y="558" text-anchor="start">NUM2</text>
+<text class="mono" x="615" y="578" text-anchor="start">084Ah  (2 bytes)</text>
+<text class="small" x="615" y="600" text-anchor="start">second operand</text>
+<rect class="mem2" x="820" y="534" width="350" height="82" rx="6"/>
+<text class="tb" x="995" y="558" text-anchor="start">RESULT</text>
+<text class="mono" x="995" y="578" text-anchor="start">084Ch  (2 bytes)</text>
+<text class="small" x="995" y="600" text-anchor="start">arithmetic result</text>
+<rect class="mem2" x="60" y="630" width="350" height="82" rx="6"/>
+<text class="tb" x="235" y="654" text-anchor="start">REMAIN</text>
+<text class="mono" x="235" y="674" text-anchor="start">084Eh  (2 bytes)</text>
+<text class="small" x="235" y="696" text-anchor="start">division remainder</text>
+<rect class="mem2" x="440" y="630" width="350" height="82" rx="6"/>
+<text class="tb" x="615" y="654" text-anchor="start">PROD</text>
+<text class="mono" x="615" y="674" text-anchor="start">0850h  (2 bytes)</text>
+<text class="small" x="615" y="696" text-anchor="start">table product</text>
+<rect class="mem2" x="820" y="630" width="350" height="82" rx="6"/>
+<text class="tb" x="995" y="654" text-anchor="start">DIVISOR</text>
+<text class="mono" x="995" y="674" text-anchor="start">0852h  (2 bytes)</text>
+<text class="small" x="995" y="696" text-anchor="start">factor found by the prime test</text>
+<text class="lbl" x="60" y="744" text-anchor="start">INBUF is 10 bytes:  max = 8,  length = 1,  then 8 character positions  -&gt;  offsets 083Eh - 0847h.</text>
+<rect class="box" x="60" y="766" width="540" height="96" rx="8"/>
+<text class="t tb" x="330" y="796">Little-endian storage</text>
+<text class="t small" x="330" y="814">NUM1 = 0125h is stored as  25h 01h</text>
+<text class="t small" x="330" y="832">low byte at 0848h, high byte at 0849h</text>
+<rect class="box" x="640" y="766" width="540" height="96" rx="8"/>
+<text class="t tb" x="910" y="796">Segment : offset -&gt; physical address</text>
+<text class="t small" x="910" y="814">DS = 1000h, NUM1 offset = 0848h</text>
+<text class="t small" x="910" y="832">1000h x 10h + 0848h = 10848h</text>
+<text class="lbl" x="60" y="894" text-anchor="start">The CPU forms a 20-bit address by shifting the segment register left four bits and adding the offset.</text>
+<text class="lbl" x="60" y="918" text-anchor="start">Data is loaded with  MOV AX, @DATA  /  MOV DS, AX  at the start of MAIN; DOS does not set DS for an .EXE.</text>
+<text class="lbl" x="60" y="942" text-anchor="start">The 256-byte stack holds return addresses and the registers saved by READ_NUM (BX, CX, DX, SI, BP) and PRINT_NUM (AX, BX, CX, DX).</text>
+<text class="lbl" x="60" y="966" text-anchor="start">No dynamic allocation is used: every buffer and variable has a fixed offset in the data segment.</text>
+</svg>

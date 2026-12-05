@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="650" viewBox="0 0 1240 650">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <style>
+  .box   { fill:#f8fafc; stroke:#94a3b8; stroke-width:1.5; }
+  .cell  { fill:#eef4ff; stroke:#1f4e8c; stroke-width:1.6; }
+  .cell2 { fill:#f3f0ff; stroke:#4c3d8f; stroke-width:1.6; }
+  .seg   { fill:#e8f5e9; stroke:#2e7d32; stroke-width:1.6; }
+  .flag  { fill:#dbeafe; stroke:#1f4e8c; stroke-width:1.6; }
+  .flag2 { fill:#e2e8f0; stroke:#94a3b8; stroke-width:1.4; }
+  .flag3 { fill:#ffffff; stroke:#cbd5e1; stroke-width:1.2; stroke-dasharray:3 3; }
+  .hot   { fill:#fde68a; stroke:#a15c00; stroke-width:1.8; }
+  .t     { font-family:'Segoe UI',Arial,sans-serif; font-size:15px; fill:#0f172a; text-anchor:middle; dominant-baseline:middle; }
+  .tb    { font-weight:600; }
+  .small { font-size:12.5px; fill:#334155; }
+  .lbl   { font-family:'Segoe UI',Arial,sans-serif; font-size:12.5px; fill:#334155; }
+  .mono  { font-family:Consolas,monospace; font-size:13px; fill:#0f172a; }
+  .monob { font-family:Consolas,monospace; font-size:15px; font-weight:700; fill:#0f172a; }
+  .title { font-family:'Segoe UI',Arial,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
+  .sub   { font-family:'Segoe UI',Arial,sans-serif; font-size:13px; fill:#475569; }
+  .ln    { stroke:#334155; stroke-width:2; fill:none; marker-end:url(#arrow); }
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="title" x="30" y="34" text-anchor="start">The 8086 FLAGS register</text>
+<text class="sub" x="30" y="58" text-anchor="start">Which flags this project tests, and which flags are maintained but deliberately not used</text>
+<rect class="flag3" x="70" y="96" width="70" height="62"/>
+<text class="monob" x="105" y="127" text-anchor="start">-</text>
+<text class="small" x="105" y="176" text-anchor="start">15</text>
+<rect class="flag3" x="140" y="96" width="70" height="62"/>
+<text class="monob" x="175" y="127" text-anchor="start">-</text>
+<text class="small" x="175" y="176" text-anchor="start">14</text>
+<rect class="flag3" x="210" y="96" width="70" height="62"/>
+<text class="monob" x="245" y="127" text-anchor="start">-</text>
+<text class="small" x="245" y="176" text-anchor="start">13</text>
+<rect class="flag3" x="280" y="96" width="70" height="62"/>
+<text class="monob" x="315" y="127" text-anchor="start">-</text>
+<text class="small" x="315" y="176" text-anchor="start">12</text>
+<rect class="flag" x="350" y="96" width="70" height="62"/>
+<text class="monob" x="385" y="127" text-anchor="start">OF</text>
+<text class="small" x="385" y="176" text-anchor="start">11</text>
+<rect class="flag2" x="420" y="96" width="70" height="62"/>
+<text class="monob" x="455" y="127" text-anchor="start">DF</text>
+<text class="small" x="455" y="176" text-anchor="start">10</text>
+<rect class="flag2" x="490" y="96" width="70" height="62"/>
+<text class="monob" x="525" y="127" text-anchor="start">IF</text>
+<text class="small" x="525" y="176" text-anchor="start">9</text>
+<rect class="flag2" x="560" y="96" width="70" height="62"/>
+<text class="monob" x="595" y="127" text-anchor="start">TF</text>
+<text class="small" x="595" y="176" text-anchor="start">8</text>
+<rect class="flag" x="630" y="96" width="70" height="62"/>
+<text class="monob" x="665" y="127" text-anchor="start">SF</text>
+<text class="small" x="665" y="176" text-anchor="start">7</text>
+<rect class="hot" x="700" y="96" width="70" height="62"/>
+<text class="monob" x="735" y="127" text-anchor="start">ZF</text>
+<text class="small" x="735" y="176" text-anchor="start">6</text>
+<rect class="flag3" x="770" y="96" width="70" height="62"/>
+<text class="monob" x="805" y="127" text-anchor="start">-</text>
+<text class="small" x="805" y="176" text-anchor="start">5</text>
+<rect class="flag2" x="840" y="96" width="70" height="62"/>
+<text class="monob" x="875" y="127" text-anchor="start">AF</text>
+<text class="small" x="875" y="176" text-anchor="start">4</text>
+<rect class="flag3" x="910" y="96" width="70" height="62"/>
+<text class="monob" x="945" y="127" text-anchor="start">-</text>
+<text class="small" x="945" y="176" text-anchor="start">3</text>
+<rect class="flag2" x="980" y="96" width="70" height="62"/>
+<text class="monob" x="1015" y="127" text-anchor="start">PF</text>
+<text class="small" x="1015" y="176" text-anchor="start">2</text>
+<rect class="flag3" x="1050" y="96" width="70" height="62"/>
+<text class="monob" x="1085" y="127" text-anchor="start">-</text>
+<text class="small" x="1085" y="176" text-anchor="start">1</text>
+<rect class="hot" x="1120" y="96" width="70" height="62"/>
+<text class="monob" x="1155" y="127" text-anchor="start">CF</text>
+<text class="small" x="1155" y="176" text-anchor="start">0</text>
+<text class="small" x="60" y="127" text-anchor="end">bit</text>
+<rect class="hot" x="70" y="196" width="26" height="18" rx="3"/>
+<text class="small" x="106" y="210" text-anchor="start">tested by a conditional jump here</text>
+<rect class="flag" x="430" y="196" width="26" height="18" rx="3"/>
+<text class="small" x="466" y="210" text-anchor="start">set by arithmetic, not tested directly</text>
+<rect class="flag2" x="830" y="196" width="26" height="18" rx="3"/>
+<text class="small" x="866" y="210" text-anchor="start">set by the CPU, never tested here</text>
+<text class="tb" x="80" y="258" text-anchor="start">Flag</text>
+<text class="tb" x="160" y="258" text-anchor="start">Bits</text>
+<text class="tb" x="250" y="258" text-anchor="start">Meaning</text>
+<text class="tb" x="690" y="258" text-anchor="start">Use in MENU.ASM</text>
+<rect x="60" y="258" width="1120" height="44" fill="#f2f6fc"/>
+<text class="monob" x="80" y="284" text-anchor="start">CF</text>
+<text class="mono" x="160" y="284" text-anchor="start">bit 0</text>
+<text class="small" x="250" y="284" text-anchor="start">carry / borrow out of the most significant bit</text>
+<text class="small" x="690" y="284" text-anchor="start">JC, JNC after SUB; JC after ADD in READ_NUM</text>
+<text class="monob" x="80" y="332" text-anchor="start">ZF</text>
+<text class="mono" x="160" y="332" text-anchor="start">bit 6</text>
+<text class="small" x="250" y="332" text-anchor="start">result is zero</text>
+<text class="small" x="690" y="332" text-anchor="start">JE / JNE for the menu; JNZ after OR DX,DX</text>
+<rect x="60" y="354" width="1120" height="44" fill="#f2f6fc"/>
+<text class="monob" x="80" y="380" text-anchor="start">SF</text>
+<text class="mono" x="160" y="380" text-anchor="start">bit 7</text>
+<text class="small" x="250" y="380" text-anchor="start">sign bit of the result (1 = negative)</text>
+<text class="small" x="690" y="380" text-anchor="start">maintained, but JG / JL are not used</text>
+<text class="monob" x="80" y="428" text-anchor="start">OF</text>
+<text class="mono" x="160" y="428" text-anchor="start">bit 11</text>
+<text class="small" x="250" y="428" text-anchor="start">signed overflow</text>
+<text class="small" x="690" y="428" text-anchor="start">maintained, but JO / JNO are not used</text>
+<rect x="60" y="450" width="1120" height="44" fill="#f2f6fc"/>
+<text class="monob" x="80" y="476" text-anchor="start">DF</text>
+<text class="mono" x="160" y="476" text-anchor="start">bit 10</text>
+<text class="small" x="250" y="476" text-anchor="start">direction flag for string instructions</text>
+<text class="small" x="690" y="476" text-anchor="start">cleared by DOS, no string instructions used</text>
+<text class="monob" x="80" y="524" text-anchor="start">IF</text>
+<text class="mono" x="160" y="524" text-anchor="start">bit 9</text>
+<text class="small" x="250" y="524" text-anchor="start">interrupt enable</text>
+<text class="small" x="690" y="524" text-anchor="start">set by DOS, no CLI / STI in the program</text>
+<rect class="box" x="60" y="586" width="1120" height="42" rx="8"/>
+<text class="small" x="80" y="612" text-anchor="start">Why the signed jumps are absent: every quantity here is an unsigned magnitude (counts, addresses, values 0-65535).</text>
+</svg>

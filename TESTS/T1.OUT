@@ -1,0 +1,71 @@
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 9
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  Invalid choice! Enter a number from 1 to 6.
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  Invalid choice! Enter a number from 1 to 6.
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 12
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  Invalid choice! Enter a number from 1 to 6.
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): X
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  Invalid choice! Enter a number from 1 to 6.
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 6
+
+
+  Thank you for using the 8086 suite. Goodbye!

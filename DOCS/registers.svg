@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="830" viewBox="0 0 1240 830">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <style>
+  .box   { fill:#f8fafc; stroke:#94a3b8; stroke-width:1.5; }
+  .cell  { fill:#eef4ff; stroke:#1f4e8c; stroke-width:1.6; }
+  .cell2 { fill:#f3f0ff; stroke:#4c3d8f; stroke-width:1.6; }
+  .seg   { fill:#e8f5e9; stroke:#2e7d32; stroke-width:1.6; }
+  .flag  { fill:#dbeafe; stroke:#1f4e8c; stroke-width:1.6; }
+  .flag2 { fill:#e2e8f0; stroke:#94a3b8; stroke-width:1.4; }
+  .flag3 { fill:#ffffff; stroke:#cbd5e1; stroke-width:1.2; stroke-dasharray:3 3; }
+  .hot   { fill:#fde68a; stroke:#a15c00; stroke-width:1.8; }
+  .t     { font-family:'Segoe UI',Arial,sans-serif; font-size:15px; fill:#0f172a; text-anchor:middle; dominant-baseline:middle; }
+  .tb    { font-weight:600; }
+  .small { font-size:12.5px; fill:#334155; }
+  .lbl   { font-family:'Segoe UI',Arial,sans-serif; font-size:12.5px; fill:#334155; }
+  .mono  { font-family:Consolas,monospace; font-size:13px; fill:#0f172a; }
+  .monob { font-family:Consolas,monospace; font-size:15px; font-weight:700; fill:#0f172a; }
+  .title { font-family:'Segoe UI',Arial,sans-serif; font-size:22px; font-weight:700; fill:#0f172a; }
+  .sub   { font-family:'Segoe UI',Arial,sans-serif; font-size:13px; fill:#475569; }
+  .ln    { stroke:#334155; stroke-width:2; fill:none; marker-end:url(#arrow); }
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="title" x="30" y="34" text-anchor="start">8086 programmer's model</text>
+<text class="sub" x="30" y="58" text-anchor="start">Fourteen 16-bit registers, a 20-bit address bus and a 16-bit flag register</text>
+<rect class="box" x="40" y="86" width="570" height="530" rx="12"/>
+<text class="tb" x="60" y="116" text-anchor="start">General-purpose registers</text>
+<rect class="cell" x="60" y="128" width="530" height="80" rx="8"/>
+<text class="monob" x="80" y="168" text-anchor="start">AX</text>
+<rect x="150" y="142" width="200" height="38" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.4"/>
+<line x1="250" y1="142" x2="250" y2="180" stroke="#1f4e8c" stroke-width="1.4"/>
+<text class="mono" x="200" y="162" text-anchor="start">AH</text>
+<text class="mono" x="300" y="162" text-anchor="start">AL</text>
+<text class="small" x="150" y="196" text-anchor="start">accumulator - arithmetic and DOS calls</text>
+<rect class="cell" x="60" y="218" width="530" height="80" rx="8"/>
+<text class="monob" x="80" y="258" text-anchor="start">BX</text>
+<rect x="150" y="232" width="200" height="38" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.4"/>
+<line x1="250" y1="232" x2="250" y2="270" stroke="#1f4e8c" stroke-width="1.4"/>
+<text class="mono" x="200" y="252" text-anchor="start">BH</text>
+<text class="mono" x="300" y="252" text-anchor="start">BL</text>
+<text class="small" x="150" y="286" text-anchor="start">base - table row number, divisor</text>
+<rect class="cell" x="60" y="308" width="530" height="80" rx="8"/>
+<text class="monob" x="80" y="348" text-anchor="start">CX</text>
+<rect x="150" y="322" width="200" height="38" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.4"/>
+<line x1="250" y1="322" x2="250" y2="360" stroke="#1f4e8c" stroke-width="1.4"/>
+<text class="mono" x="200" y="342" text-anchor="start">CH</text>
+<text class="mono" x="300" y="342" text-anchor="start">CL</text>
+<text class="small" x="150" y="376" text-anchor="start">counter - LOOP and digit count</text>
+<rect class="cell" x="60" y="398" width="530" height="80" rx="8"/>
+<text class="monob" x="80" y="438" text-anchor="start">DX</text>
+<rect x="150" y="412" width="200" height="38" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.4"/>
+<line x1="250" y1="412" x2="250" y2="450" stroke="#1f4e8c" stroke-width="1.4"/>
+<text class="mono" x="200" y="432" text-anchor="start">DH</text>
+<text class="mono" x="300" y="432" text-anchor="start">DL</text>
+<text class="small" x="150" y="466" text-anchor="start">data - MUL high word, DIV remainder</text>
+<text class="tb" x="60" y="548" text-anchor="start">Pointer and index registers (no high/low halves)</text>
+<rect class="cell2" x="60" y="562" width="128" height="44" rx="8"/>
+<text class="monob" x="124" y="578" text-anchor="start">SP</text>
+<text class="small" x="124" y="596" text-anchor="start">stack ptr</text>
+<rect class="cell2" x="196" y="562" width="128" height="44" rx="8"/>
+<text class="monob" x="260" y="578" text-anchor="start">BP</text>
+<text class="small" x="260" y="596" text-anchor="start">base ptr</text>
+<rect class="cell2" x="332" y="562" width="128" height="44" rx="8"/>
+<text class="monob" x="396" y="578" text-anchor="start">SI</text>
+<text class="small" x="396" y="596" text-anchor="start">source idx</text>
+<rect class="cell2" x="468" y="562" width="128" height="44" rx="8"/>
+<text class="monob" x="532" y="578" text-anchor="start">DI</text>
+<text class="small" x="532" y="596" text-anchor="start">dest idx</text>
+<rect class="box" x="640" y="86" width="560" height="520" rx="12"/>
+<text class="tb" x="660" y="116" text-anchor="start">Segment, instruction and flag registers</text>
+<rect class="seg" x="660" y="132" width="520" height="46" rx="8"/>
+<text class="monob" x="682" y="156" text-anchor="start">CS</text>
+<text class="small" x="750" y="156" text-anchor="start">code segment - starts at the first instruction</text>
+<text class="small" x="1158" y="156" text-anchor="end">16</text>
+<rect class="seg" x="660" y="190" width="520" height="46" rx="8"/>
+<text class="monob" x="682" y="214" text-anchor="start">DS</text>
+<text class="small" x="750" y="214" text-anchor="start">data segment - messages and variables</text>
+<text class="small" x="1158" y="214" text-anchor="end">16</text>
+<rect class="seg" x="660" y="248" width="520" height="46" rx="8"/>
+<text class="monob" x="682" y="272" text-anchor="start">SS</text>
+<text class="small" x="750" y="272" text-anchor="start">stack segment - 256 bytes</text>
+<text class="small" x="1158" y="272" text-anchor="end">16</text>
+<rect class="seg" x="660" y="306" width="520" height="46" rx="8"/>
+<text class="monob" x="682" y="330" text-anchor="start">ES</text>
+<text class="small" x="750" y="330" text-anchor="start">extra segment - not used by this program</text>
+<text class="small" x="1158" y="330" text-anchor="end">16</text>
+<rect class="seg" x="660" y="364" width="520" height="46" rx="8"/>
+<text class="monob" x="682" y="388" text-anchor="start">IP</text>
+<text class="small" x="750" y="388" text-anchor="start">instruction pointer - offset of the next instruction</text>
+<text class="small" x="1158" y="388" text-anchor="end">16</text>
+<rect class="flag" x="660" y="422" width="520" height="50" rx="8"/>
+<text class="monob" x="682" y="448" text-anchor="start">FLAGS</text>
+<text class="mono" x="790" y="448" text-anchor="start">CF PF AF ZF SF TF IF DF OF</text>
+<text class="small" x="1158" y="448" text-anchor="end">16</text>
+<text class="small" x="660" y="498" text-anchor="start">The segment registers select 64 KB windows inside the 1 MB physical memory.</text>
+<text class="small" x="660" y="522" text-anchor="start">Only CS, DS and SS are given meaningful values by an .EXE start-up;</text>
+<text class="small" x="660" y="546" text-anchor="start">ES is left as DOS loaded it, because no string instruction uses it.</text>
+<rect class="box" x="40" y="626" width="1160" height="96" rx="12"/>
+<text class="tb" x="60" y="654" text-anchor="start">Physical address formation (20 bits from two 16-bit registers)</text>
+<text class="mono" x="60" y="684" text-anchor="start">CS = 1000h x 10h = 10000h  +  IP = 0000h   -&gt;   physical 10000h</text>
+<text class="mono" x="60" y="708" text-anchor="start">DS = 1000h x 10h = 10000h  +  NUM1 offset = 0848h   -&gt;   physical 10848h</text>
+<text class="small" x="1140" y="654" text-anchor="end">1 MB: 00000h - FFFFFh</text>
+<text class="lbl" x="40" y="748" text-anchor="start">All registers are 16 bits wide.  No register can hold a 20-bit address: the CPU shifts the segment value left four bits</text>
+<text class="lbl" x="40" y="772" text-anchor="start">(multiplies by 16) and adds the offset.  The values above are the ones used in the memory example of this report.</text>
+<text class="lbl" x="40" y="804" text-anchor="start">DOSBox 0.74-3 reproduces this register model in software; the program runs on a simulated 8086, not on a physical chip.</text>
+</svg>

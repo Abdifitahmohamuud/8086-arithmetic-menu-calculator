@@ -1,0 +1,125 @@
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 3
+==============================================
+             SUM OF 1..N
+==============================================
+
+  Enter N (1-255): 255
+
+  Sum = 32640
+
+
+  Press Enter to continue...
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 3
+==============================================
+             SUM OF 1..N
+==============================================
+
+  Enter N (1-255): 1
+
+  Sum = 1
+
+
+  Press Enter to continue...
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 3
+==============================================
+             SUM OF 1..N
+==============================================
+
+  Enter N (1-255): 0
+
+  Out of range! N must be from 1 to 255.
+
+
+  Press Enter to continue...
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 3
+==============================================
+             SUM OF 1..N
+==============================================
+
+  Enter N (1-255): 256
+
+  Out of range! N must be from 1 to 255.
+
+
+  Press Enter to continue...
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 3
+==============================================
+             SUM OF 1..N
+==============================================
+
+  Enter N (1-255): 12a
+
+  Invalid number! Use digits only (0-65535).
+
+
+  Press Enter to continue...
+==============================================
+     8086 MENU-DRIVEN APPLICATION SUITE
+==============================================
+
+  1. Simple Calculator    (+ - * /)
+  2. Factorial of N       (LOOP demo)
+  3. Sum of 1..N          (counter demo)
+  4. Multiplication Table (nested loops)
+  5. Prime Number Checker (algorithm)
+  6. Exit
+----------------------------------------------
+  Select option (1-6): 6
+
+
+  Thank you for using the 8086 suite. Goodbye!
